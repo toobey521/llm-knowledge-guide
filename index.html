@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型知识指南 --Toobey</title>
+<style>
+:root{
+  --bg:#0a0e27; --bg2:#111735; --bg3:#1a2142;
+  --card:rgba(255,255,255,.04); --card2:rgba(255,255,255,.06);
+  --border:rgba(255,255,255,.09); --border2:rgba(255,255,255,.16);
+  --text:#e8edf5; --dim:#8b95b5; --dim2:#6b7699;
+  --pri:#4f8cff; --pri2:#7aabff; --acc:#00d4aa;
+  --orange:#ffb454; --red:#ff6b6b; --purple:#b388ff;
+  --grad:linear-gradient(135deg,#4f8cff,#b388ff);
+  --radius:14px; --shadow:0 8px 32px rgba(0,0,0,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(79,140,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(79,140,255,.035) 1px,transparent 1px);background-size:56px 56px;pointer-events:none;z-index:0}
+
+/* ===== 顶部 ===== */
+.header{position:sticky;top:0;z-index:100;background:rgba(10,14,39,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.hwrap{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-size:1.05em;font-weight:800;letter-spacing:.3px;white-space:nowrap}
+.logo .ic{width:38px;height:38px;border-radius:11px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:1.2em;box-shadow:0 4px 16px rgba(79,140,255,.4)}
+.logo .sub{font-size:.62em;color:var(--dim);font-weight:500;display:block;letter-spacing:1px;margin-top:1px}
+.nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.nbtn{padding:8px 18px;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--dim);font-size:.82em;font-weight:600;cursor:pointer;transition:all .25s;font-family:inherit}
+.nbtn:hover{border-color:var(--pri);color:var(--pri);transform:translateY(-1px)}
+.nbtn.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(79,140,255,.35)}
+.nbadge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:rgba(255,255,255,.14);font-size:.7em;margin-left:6px}
+
+/* ===== Hero ===== */
+.hero{max-width:1200px;margin:0 auto;padding:48px 20px 20px;position:relative;z-index:1}
+.hero h1{font-size:clamp(1.7em,4.5vw,2.6em);font-weight:900;letter-spacing:-.5px;line-height:1.25}
+.hero h1 .g{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero h1 .he{background:none;-webkit-background-clip:unset;-webkit-text-fill-color:initial}
+.hero p{color:var(--dim);margin-top:10px;font-size:.95em;line-height:1.7;max-width:760px}
+.stats{display:flex;gap:14px;margin-top:26px;flex-wrap:wrap}
+.stat{flex:1;min-width:150px;padding:18px 20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);text-align:center;backdrop-filter:blur(6px)}
+.stat .num{font-size:1.7em;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat .lab{font-size:.74em;color:var(--dim);margin-top:4px}
+.stattip{font-size:.7em;color:var(--dim2);margin-top:16px;line-height:1.6}
+
+/* ===== 主内容 ===== */
+.main{max-width:1200px;margin:0 auto;padding:8px 20px 60px;position:relative;z-index:1}
+.section{display:none}
+.section.on{display:block;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ===== 术语区 ===== */
+.term-head{display:flex;align-items:center;gap:12px;margin:20px 0 18px;flex-wrap:wrap}
+.term-head h2{font-size:1.35em;font-weight:800}
+.term-head .th-sub{color:var(--dim);font-size:.8em}
+.searchbar{flex:1;min-width:240px;position:relative}
+.searchbar input{width:100%;padding:11px 16px 11px 42px;border-radius:100px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-size:.88em;outline:none;transition:all .25s;font-family:inherit}
+.searchbar input:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(79,140,255,.15)}
+.searchbar .si{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:.95em;pointer-events:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab{padding:7px 16px;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--dim);font-size:.8em;font-weight:600;cursor:pointer;transition:all .25s;font-family:inherit}
+.tab:hover{border-color:var(--pri);color:var(--pri)}
+.tab.on{background:var(--grad);color:#fff;border-color:transparent}
+.tab .cnt{opacity:.65;font-size:.85em;margin-left:4px}
+
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:1000px){.tgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.tgrid{grid-template-columns:1fr}}
+.tcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;backdrop-filter:blur(6px)}
+.tcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad);opacity:0;transition:opacity .25s}
+.tcard:hover{transform:translateY(-4px);border-color:var(--border2);box-shadow:var(--shadow)}
+.tcard:hover::before{opacity:1}
+.tcard .t-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.tcard .t-ic{width:38px;height:38px;border-radius:10px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:1.1em;flex-shrink:0}
+.tcard h3{font-size:.98em;font-weight:700}
+.tcard .t-en{font-size:.68em;color:var(--dim2);margin-top:2px;font-family:Consolas,monospace}
+.tcard .t-cat{display:inline-block;font-size:.68em;padding:2px 9px;border-radius:100px;background:rgba(79,140,255,.12);color:var(--pri2);margin-top:8px}
+.tcard .t-prev{font-size:.78em;color:var(--dim);line-height:1.65;margin-top:10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tcard .t-more{font-size:.72em;color:var(--pri);margin-top:10px;font-weight:600}
+
+/* 术语详情弹窗 */
+.modal{position:fixed;inset:0;background:rgba(5,8,20,.75);backdrop-filter:blur(10px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex;animation:fadeIn .25s}
+.mbox{background:var(--bg2);border:1px solid var(--border2);border-radius:18px;max-width:760px;width:100%;max-height:86vh;overflow-y:auto;position:relative;box-shadow:0 32px 100px rgba(0,0,0,.5);animation:pop .3s cubic-bezier(.16,1,.3,1)}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(20px)}to{opacity:1;transform:none}}
+.mclose{position:sticky;top:14px;float:right;margin:14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--bg3);color:var(--dim);font-size:1em;cursor:pointer;transition:all .3s;z-index:5;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.mclose:hover{background:var(--red);color:#fff;transform:rotate(90deg);border-color:transparent}
+.mbody{padding:10px 34px 34px}
+.m-hero{display:flex;align-items:center;gap:16px;margin-bottom:18px;padding-right:40px}
+.m-hero .m-ic{width:56px;height:56px;border-radius:14px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:1.6em;box-shadow:0 6px 20px rgba(79,140,255,.4);flex-shrink:0}
+.m-hero h2{font-size:1.4em;font-weight:800}
+.m-hero .m-en{font-size:.78em;color:var(--dim);margin-top:3px;font-family:Consolas,monospace}
+.m-cat{display:inline-block;font-size:.72em;padding:3px 12px;border-radius:100px;background:rgba(79,140,255,.14);color:var(--pri2);margin-top:8px}
+.m-sec{margin-top:18px}
+.m-sec h4{font-size:.85em;color:var(--dim);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px;letter-spacing:.5px}
+.m-sec h4::after{content:'';flex:1;height:1px;background:var(--border)}
+.m-sec p{font-size:.9em;line-height:1.9;color:var(--text)}
+.kpts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:600px){.kpts{grid-template-columns:1fr}}
+.kpt{display:flex;gap:8px;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:.8em;line-height:1.6;color:var(--text)}
+.kpt .kd{color:var(--acc);font-weight:800;flex-shrink:0;margin-top:1px}
+.rel{display:flex;gap:8px;flex-wrap:wrap}
+.rel span{padding:6px 14px;border-radius:100px;background:var(--bg3);border:1px solid var(--border);font-size:.75em;color:var(--pri2);cursor:pointer;transition:all .2s}
+.rel span:hover{background:rgba(79,140,255,.15);border-color:var(--pri)}
+
+/* ===== 模型对比区 ===== */
+.mh2{font-size:1.35em;font-weight:800;margin:20px 0 6px}
+.msub{color:var(--dim);font-size:.82em;margin-bottom:18px;line-height:1.7}
+.price-chart{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:22px;backdrop-filter:blur(6px)}
+.pc-title{font-size:.88em;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.pc-sub{font-size:.72em;color:var(--dim2);margin-bottom:16px}
+.pc-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:.74em}
+.pc-name{width:150px;text-align:right;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.pc-bar-wrap{flex:1;background:rgba(255,255,255,.04);border-radius:6px;height:20px;position:relative;overflow:hidden}
+.pc-bar{height:100%;border-radius:6px;background:var(--grad);display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-size:.66em;font-weight:700;min-width:26px;transition:width 1s cubic-bezier(.16,1,.3,1)}
+.pc-val{width:86px;font-size:.68em;color:var(--dim);flex-shrink:0}
+.pc-note{font-size:.7em;color:var(--dim2);margin-top:12px;line-height:1.6}
+
+.model-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.mtab{padding:7px 16px;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--dim);font-size:.8em;font-weight:600;cursor:pointer;transition:all .25s;font-family:inherit}
+.mtab:hover{border-color:var(--acc);color:var(--acc)}
+.mtab.on{background:rgba(0,212,170,.14);color:var(--acc);border-color:var(--acc)}
+
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:1000px){.mgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.mgrid{grid-template-columns:1fr}}
+.mcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;backdrop-filter:blur(6px)}
+.mcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(135deg,var(--acc),#4f8cff);opacity:0;transition:opacity .25s}
+.mcard:hover{transform:translateY(-4px);border-color:var(--border2);box-shadow:var(--shadow)}
+.mcard:hover::before{opacity:1}
+.m-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.m-logo{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.15em;flex-shrink:0;background:var(--bg3)}
+.mcard h3{font-size:.96em;font-weight:700;line-height:1.35}
+.m-vendor{font-size:.72em;color:var(--dim2);margin-top:2px}
+.flag{display:inline-flex;align-items:center;gap:4px;font-size:.66em;padding:2px 8px;border-radius:100px;margin-left:6px;vertical-align:middle;border:1px solid;font-weight:600}
+.flag.cn{background:rgba(255,107,107,.1);color:#ff8a8a;border-color:rgba(255,107,107,.3)}
+.flag.us{background:rgba(79,140,255,.1);color:#7aabff;border-color:rgba(79,140,255,.3)}
+.flag.fr{background:rgba(179,136,255,.1);color:#b388ff;border-color:rgba(179,136,255,.3)}
+.m-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.m-tag{font-size:.66em;padding:2px 9px;border-radius:100px;background:rgba(0,212,170,.1);color:var(--acc);border:1px solid rgba(0,212,170,.25)}
+.m-tag.gold{background:rgba(255,180,84,.1);color:var(--orange);border-color:rgba(255,180,84,.25)}
+.m-tag.purple{background:rgba(179,136,255,.1);color:var(--purple);border-color:rgba(179,136,255,.25)}
+.m-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.m-meta .mm{background:var(--bg3);border-radius:9px;padding:8px 10px}
+.m-meta .mm .mm-l{font-size:.62em;color:var(--dim2);margin-bottom:2px}
+.m-meta .mm .mm-v{font-size:.78em;font-weight:700;color:var(--text)}
+.m-meta .mm .mm-v.green{color:var(--acc)}
+.m-meta .mm .mm-v.orange{color:var(--orange)}
+.m-desc{font-size:.76em;color:var(--dim);line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.m-more{font-size:.7em;color:var(--acc);margin-top:10px;font-weight:600}
+
+/* 模型详情弹窗 */
+.mmodal{position:fixed;inset:0;background:rgba(5,8,20,.75);backdrop-filter:blur(10px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.mmodal.on{display:flex;animation:fadeIn .25s}
+.mmbox{background:var(--bg2);border:1px solid var(--border2);border-radius:18px;max-width:820px;width:100%;max-height:86vh;overflow-y:auto;position:relative;box-shadow:0 32px 100px rgba(0,0,0,.5);animation:pop .3s cubic-bezier(.16,1,.3,1)}
+.mmbody{padding:10px 34px 34px}
+.mm-hero{display:flex;align-items:center;gap:16px;margin-bottom:16px;padding-right:40px;flex-wrap:wrap}
+.mm-hero .mm-ic{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--acc),#4f8cff);display:flex;align-items:center;justify-content:center;font-size:1.6em;box-shadow:0 6px 20px rgba(0,212,170,.3);flex-shrink:0}
+.mm-hero h2{font-size:1.4em;font-weight:800}
+.mm-hero .mm-v{font-size:.8em;color:var(--dim);margin-top:3px}
+.mm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+@media(max-width:700px){.mm-grid{grid-template-columns:repeat(2,1fr)}}
+.mm-box{background:var(--bg3);border:1px solid var(--border);border-radius:11px;padding:13px;text-align:center}
+.mm-box .mmb-l{font-size:.64em;color:var(--dim2);margin-bottom:4px}
+.mm-box .mmb-v{font-size:.95em;font-weight:800;color:var(--text)}
+.mm-box .mmb-v.green{color:var(--acc)} .mmb-v.orange{color:var(--orange)}
+.mm-desc{margin-top:6px}
+.mm-desc p{font-size:.86em;line-height:1.85;color:var(--text);margin-bottom:12px;padding-left:14px;border-left:3px solid var(--pri);background:rgba(79,140,255,.05);border-radius:0 8px 8px 0;padding:10px 14px}
+.mm-web{margin-top:16px;text-align:center}
+.mm-web a{display:inline-flex;align-items:center;gap:6px;padding:11px 28px;border-radius:100px;background:var(--grad);color:#fff;text-decoration:none;font-size:.85em;font-weight:700;transition:all .25s}
+.mm-web a:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(79,140,255,.4)}
+
+/* ===== 选型指南 ===== */
+.gd-intro{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin:20px 0;border-left:4px solid var(--acc);font-size:.88em;line-height:1.85;backdrop-filter:blur(6px)}
+.gd-intro .gdi-t{font-weight:800;font-size:.9em;margin-bottom:6px;color:var(--acc)}
+.princ-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:26px}
+@media(max-width:900px){.princ-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.princ-grid{grid-template-columns:1fr}}
+.princ{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;transition:all .25s}
+.princ:hover{border-color:var(--border2);transform:translateY(-3px)}
+.princ .p-n{width:26px;height:26px;border-radius:8px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:.75em;font-weight:800;color:#fff;margin-bottom:10px}
+.princ h4{font-size:.88em;font-weight:700;margin-bottom:6px}
+.princ p{font-size:.76em;color:var(--dim);line-height:1.7}
+
+.sc-head{font-size:1.15em;font-weight:800;margin:28px 0 14px;display:flex;align-items:center;gap:10px}
+.sc-head::after{content:'';flex:1;height:1px;background:var(--border)}
+.scgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:800px){.scgrid{grid-template-columns:1fr}}
+.sc-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:all .25s}
+.sc-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:var(--shadow)}
+.sc-card .sc-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sc-card .sc-ic{width:40px;height:40px;border-radius:11px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:1.15em;flex-shrink:0}
+.sc-card h4{font-size:.95em;font-weight:700}
+.sc-card .sc-desc{font-size:.74em;color:var(--dim2);line-height:1.6;margin-bottom:12px}
+.sc-rec{display:flex;flex-direction:column;gap:7px}
+.sc-rec .r{display:flex;align-items:center;gap:8px;font-size:.78em;color:var(--text);background:var(--bg3);border-radius:8px;padding:7px 11px}
+.sc-rec .r .rd{color:var(--acc);font-weight:800;font-size:.7em;flex-shrink:0}
+.sc-rec .r:hover{background:rgba(0,212,170,.08)}
+.sc-tip{font-size:.7em;color:var(--dim2);margin-top:12px;line-height:1.65;padding-top:10px;border-top:1px dashed var(--border)}
+
+.bud-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:800px){.bud-grid{grid-template-columns:1fr}}
+.bud-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:all .25s}
+.bud-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+.bud-card .b-t{font-size:1em;font-weight:800;margin-bottom:4px}
+.bud-card .b-lv{font-size:.7em;color:var(--orange);font-weight:700;margin-bottom:8px}
+.bud-card .b-desc{font-size:.72em;color:var(--dim2);margin-bottom:12px}
+.bud-card .b-rec{display:flex;flex-direction:column;gap:7px}
+.bud-card .b-rec .r{display:flex;gap:8px;font-size:.78em;line-height:1.6;background:var(--bg3);border-radius:8px;padding:8px 11px}
+.bud-card .b-rec .r .rd{color:var(--acc);flex-shrink:0;font-weight:800;font-size:.7em;margin-top:2px}
+
+.plat-table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:10px;font-size:.8em}
+.plat-table th{background:var(--bg3);padding:11px 14px;text-align:left;font-size:.76em;color:var(--dim);font-weight:600;white-space:nowrap}
+.plat-table td{padding:11px 14px;border-top:1px solid var(--border);color:var(--text);line-height:1.6;vertical-align:top}
+.plat-table tr:hover td{background:var(--card2)}
+.plat-table .pname{font-weight:700;white-space:nowrap}
+.plat-table .pacc-cn{color:var(--acc);font-size:.72em;white-space:nowrap}
+.plat-table .pacc-intl{color:var(--orange);font-size:.72em;white-space:nowrap}
+.plat-table .pfree{color:var(--acc);font-size:.72em;white-space:nowrap}
+.plat-table .pbad{color:var(--red);font-size:.72em;white-space:nowrap}
+@media(max-width:700px){.plat-table-wrap{overflow-x:auto}.plat-table{min-width:640px}}
+
+.footer{max-width:1200px;margin:0 auto;padding:24px 20px 40px;text-align:center;color:var(--dim2);font-size:.72em;line-height:1.8;position:relative;z-index:1;border-top:1px solid var(--border)}
+.footer b{color:var(--dim)}
+.footer .src{color:var(--pri);cursor:pointer;text-decoration:underline}
+
+#btt{position:fixed;bottom:32px;right:28px;width:44px;height:44px;border-radius:50%;background:var(--grad);color:#fff;font-size:1.1em;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:150;box-shadow:0 6px 20px rgba(79,140,255,.4);transition:all .3s;border:none}
+#btt:hover{transform:translateY(-3px)}
+
+@media(max-width:640px){
+  .header{padding:0}
+  .hwrap{padding:12px 14px;gap:10px}
+  .nav{width:100%;margin-left:0}
+  .nbtn{flex:1;text-align:center;padding:8px 6px;font-size:.76em}
+  .hero{padding:32px 14px 14px}
+  .main{padding:6px 14px 50px}
+  .mbody,.mmbody{padding:8px 18px 22px}
+  .m-hero .m-ic,.mm-hero .mm-ic{width:46px;height:46px;font-size:1.3em}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="hwrap">
+    <div class="logo"><div class="ic">🤖</div><div>大模型知识指南<span class="sub">LLM ENCYCLOPEDIA · 2026</span></div></div>
+    <nav class="nav">
+      <button class="nbtn on" data-sec="s1" onclick="go('s1')">📖 名词百科 <span class="nbadge" id="nbadgeT">0</span></button>
+      <button class="nbtn" data-sec="s2" onclick="go('s2')">⚖️ 模型对比 <span class="nbadge" id="nbadgeM">0</span></button>
+      <button class="nbtn" data-sec="s3" onclick="go('s3')">🧭 选型指南</button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <h1><span class="he">🧠</span> <span class="g">大模型知识指南</span> --Toobey</h1>
+  <p>从零开始搞懂大模型：<b style="color:var(--text)">名词详解</b>、<b style="color:var(--text)">全球模型对比</b>、<b style="color:var(--text)">国内选型实战</b>。数据基于 2026 年 8 月各厂商官方 API 报价实时整理，价格与上下文均为真实可查数据。</p>
+  <div class="stats">
+    <div class="stat"><div class="num" id="statT">40</div><div class="lab">核心名词详解</div></div>
+    <div class="stat"><div class="num" id="statM">23</div><div class="lab">全球主流模型</div></div>
+    <div class="stat"><div class="num" id="statS">10</div><div class="lab">使用场景推荐</div></div>
+    <div class="stat"><div class="num" id="statC">6</div><div class="lab">知识分类</div></div>
+  </div>
+  <div class="stattip">ℹ️ 名词百科涵盖：核心概念 / 模型架构 / 训练方法 / 推理与应用 / 产品与生态 / 评测与安全 · 价格单位：¥/百万Token（输入·输出） · 汇率 1 USD = 7.2 CNY</div>
+</section>
+
+<main class="main">
+<!-- ================= 术语区 ================= -->
+<div class="section on" id="s1">
+  <div class="term-head">
+    <h2>📖 名词百科</h2>
+    <span class="th-sub">点击卡片查看详细解析</span>
+    <div class="searchbar"><span class="si">🔍</span><input id="tq" type="text" placeholder="搜索名词，如：注意力、RLHF、上下文..." oninput="renderTerms()"></div>
+  </div>
+  <div class="tabs" id="ttabs"></div>
+  <div class="tgrid" id="tgrid"></div>
+</div>
+
+<!-- ================= 模型对比区 ================= -->
+<div class="section" id="s2">
+  <h2 class="mh2">⚖️ 全球主流大模型对比 <span style="font-size:.6em;color:var(--dim);font-weight:500">（2026年8月数据）</span></h2>
+  <p class="msub">按 API 价格从高到低展示输入价格。点击模型卡片查看详细介绍与适合人群。价格含输入/输出双向，实际成本 = 输入Token数×输入价 + 输出Token数×输出价。</p>
+  <div class="price-chart">
+    <div class="pc-title">📊 API 输入价格对比（¥ / 百万Token · 对数刻度）</div>
+    <div class="pc-sub">价格相差约5000倍，采用对数刻度让低价模型也能看清差距 · 输出价格约为输入的 3~6 倍</div>
+    <div id="pchart"></div>
+    <div class="pc-note">💡 读图要点：DeepSeek V4 Flash 与 Qwen3.7 Flash 价格比国际旗舰低 10~100 倍，但日常任务能力已足够；GPT-5.5 Pro / GPT-5.6 Sol 是行业价格天花板，代表最高性能档位。</div>
+  </div>
+  <div class="model-tabs" id="mtabs"></div>
+  <div class="mgrid" id="mgrid"></div>
+  <div class="price-chart" style="margin-top:24px">
+    <div class="pc-title">🗺️ 上下文窗口对比（Token · 对数刻度）</div>
+    <div class="pc-sub">2026 年旗舰普遍进入百万级，Grok 4.20 达 200 万 · 对数刻度便于对比 12 万~200 万的跨度</div>
+    <div id="cchart"></div>
+  </div>
+</div>
+
+<!-- ================= 选型指南区 ================= -->
+<div class="section" id="s3">
+  <h2 class="mh2">🧭 国内使用者选型指南</h2>
+  <p class="msub">回答核心问题：作为国内用户，我该用哪个大模型？</p>
+  <div class="gd-intro"><div class="gdi-t">💡 选型总纲</div><div id="gd-intro-txt"></div></div>
+  <h3 class="sc-head">🗝️ 六大选型原则</h3>
+  <div class="princ-grid" id="princ-grid"></div>
+  <h3 class="sc-head">🎯 按使用场景选模型</h3>
+  <div class="scgrid" id="scgrid"></div>
+  <h3 class="sc-head">💰 按预算档位选方案</h3>
+  <div class="bud-grid" id="budgrid"></div>
+  <h3 class="sc-head">🏠 主流平台速查</h3>
+  <div class="plat-table-wrap">
+  <table class="plat-table">
+    <thead><tr><th>平台</th><th>免费情况</th><th>访问</th><th>优势</th><th>短板</th></tr></thead>
+    <tbody id="platbody"></tbody>
+  </table>
+  </div>
+</div>
+</main>
+
+<footer class="footer">
+  <b>大模型知识指南 --Toobey</b> · 2026年8月版<br>
+  数据来源：OpenRouter 公开 API 模型列表（2026-08-02 抓取）、各厂商官网与公开定价页 · 汇率 1USD=7.2CNY 为估算值，实际以各平台实时报价为准<br>
+  本页为知识科普工具，模型能力以实测为准，请遵守各平台使用条款与当地法规
+</footer>
+
+<button id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- 术语弹窗 -->
+<div class="modal" id="tmodal" onclick="if(event.target===this)tClose()">
+  <div class="mbox"><button class="mclose" onclick="tClose()">✕</button><div class="mbody" id="tmbody"></div></div>
+</div>
+<!-- 模型弹窗 -->
+<div class="mmodal" id="mmodal" onclick="if(event.target===this)mClose()">
+  <div class="mmbox"><button class="mclose" onclick="mClose()">✕</button><div class="mmbody" id="mmbody"></div></div>
+</div>
+
+<script>
+/* ==================== 数据 ==================== */
+var T = [{"n": "大模型", "e": "Large Language Model (LLM)", "c": "核心概念", "ic": "🧠", "d": "大模型，全称大规模语言模型，是指参数量通常在数十亿到数万亿级别的神经网络模型，通过对海量文本数据进行训练，学会了理解、生成和处理自然语言的能力。它本质上是一个'概率预测器'：给定前文，预测下一个最可能出现的词（Token）。ChatGPT、Claude、Gemini、DeepSeek 等产品背后都是大模型。与传统小模型相比，大模型的核心差异在于'涌现能力'——当参数量和数据量跨过某个阈值后，模型会突然表现出翻译、推理、编程、多轮对话等从未被显式训练过的能力。大模型按模态可分为纯文本语言模型和多模态模型（能看图、听音、生成图像视频）；按开放程度分为闭源模型和开源模型；按定位分为通用对话模型、推理模型、代码模型、视觉模型等。当前行业共识是'参数不是唯一决定因素'，数据质量、架构设计（如MoE混合专家）、训练算法同样重要，例如 DeepSeek V4 用极低参数激活量实现了接近顶级闭源模型的性能。", "k": ["本质是概率预测器：预测下一个Token", "具备涌现能力，能处理未经显式训练的任务", "按模态/开放度/定位可分为多种类型", "性能由数据、架构、算法共同决定，不只看参数", "是ChatGPT等对话产品的底层引擎"], "r": ["参数", "Token", "涌现能力", "Transformer", "缩放定律"]}, {"n": "参数", "e": "Parameters", "c": "核心概念", "ic": "⚙️", "d": "参数是神经网络在训练过程中学习到的权重和偏置，是模型'记忆'和'知识'的存储载体。参数量通常以B（十亿，Billion）或T（万亿，Trillion）为单位，例如 7B 表示 70 亿参数，671B 表示 6710 亿参数。参数量越大，模型能承载的知识和模式越复杂，但训练和推理成本也越高。业界常用'总参数'和'激活参数'两个概念：总参数指模型全部权重数量；激活参数指处理每个Token时实际参与计算的参数数量。MoE（混合专家）架构下两者差异巨大——例如 DeepSeek V3 总参数671B，但每个Token只激活37B，实现了'大而省'。需要澄清的常见误区：参数量大不等于能力强，模型质量还取决于训练数据质量、训练算力、对齐程度；同一代模型里，大参数版本（如Max/Pro）通常比小参数版本（Flash/Lite）推理更准但更贵更慢。", "k": ["单位：B（十亿）和T（万亿）", "总参数 vs 激活参数：MoE架构差异巨大", "参数是知识存储载体，但不是唯一质量因素", "大参数模型更准但成本更高", "7B/70B/671B是常见规模档位"], "r": ["大模型", "MoE", "量化", "蒸馏"]}, {"n": "Token", "e": "词元", "c": "核心概念", "ic": "🔤", "d": "Token（词元）是大模型处理文本的最小单位，可以是单词、子词或字符。模型不是逐字阅读文本，而是先把文本切分成Token序列再计算。中文里一个字通常对应1个Token，部分常用词组会合并成1个Token；英文里一个单词往往拆成1~3个Token。Token概念极其重要，因为：一、模型上下文窗口以Token计数，例如100万Token的上下文约等于几十万汉字；二、API计费按Token计算（输入和输出分别计价）；三、生成速度以每秒生成Token数衡量（tokens/s）。一个实用换算：1个汉字≈1~1.5个Token，1个英文单词≈1.3个Token。不同模型使用不同分词器（Tokenizer），同一段文本在不同模型里的Token数可能不同。开发者在估算成本时，可把'输入+输出Token数×单价'累加；日常用户聊天中，'字数统计'与'Token统计'是两回事，长文档的Token消耗往往超预期。", "k": ["文本的最小处理单位，单词/子词/字符", "中文1字≈1 Token，英文1词≈1.3 Token", "上下文窗口和API计费都以Token为单位", "不同模型分词器不同，Token数可能不同", "估算成本：Token数×单价"], "r": ["上下文窗口", "API", "温度"]}, {"n": "上下文窗口", "e": "Context Window", "c": "核心概念", "ic": "🪟", "d": "上下文窗口（Context Window）指模型单次对话中能'同时看到'的最大Token数量，决定了它能一次性处理多长的输入。2023年主流模型是8K~128K Token，到2025-2026年已进入百万级时代：GPT-5.6、Claude Opus 5、Gemini 3.6、DeepSeek V4、Qwen3.7 等旗舰普遍支持100万Token以上上下文，Grok 4.20 甚至达到200万。长上下文的价值在于能直接'喂'整本书、整个代码仓库或几小时会议记录让模型分析，无需手动切片。但要注意：一、上下文越长，每次调用的计算成本和延迟越高；二、模型对长上下文中间部分（'大海捞针'测试中段）的注意力可能衰减，并非窗口内所有内容都同等'被记住'；三、真正严格意义上的'记忆'仍不存在，关闭对话后窗口内容即丢失。日常使用中，聊天窗口'清空重开'就是在重置上下文窗口，这也是为什么长对话容易'越聊越贵、越聊越慢'。", "k": ["单次对话能处理的最大Token量", "旗舰模型已达100万~200万Token", "长上下文≠完美记忆，中间内容会衰减", "上下文越长，成本与延迟越高", "对话关闭即丢失，不是永久记忆"], "r": ["Token", "API", "KV Cache"]}, {"n": "温度", "e": "Temperature", "c": "核心概念", "ic": "🌡️", "d": "温度（Temperature）是控制模型输出随机性的关键参数，取值范围通常为0~2。温度越低，模型越倾向选择概率最高的Token，输出更确定、更保守、更'死板'；温度越高，低概率Token被选中的机会越大，输出更多样、更发散、更有创意，但也更容易出错和胡说。实用建议：写代码、算数学、做翻译等需要精确的任务用低温（0~0.3）；创意写作、头脑风暴、起名字用中高温（0.7~1.2）；聊天闲聊用中间值（0.7左右）。温度与另一个参数Top-p（核采样）通常配合使用，业界经验是'调节温度或Top-p二者取其一'，不要同时大幅调整。需要注意：温度只影响'采样阶段'的随机性，不影响模型本身的知识；同一提示词在不同温度下会得到不同答案，所以需要稳定输出的场景（如自动化脚本）务必设低温或设0，需要多样性输出的场景（如批量生成文案变体）可适当调高。", "k": ["控制输出随机性，范围一般0~2", "低温=精确稳定，高温=多样创意", "代码/数学用低温，写作/头脑风暴用高温", "常与Top-p配合，二选一调整即可", "影响采样随机性，不影响模型知识"], "r": ["Top-p", "推理", "API"]}, {"n": "Top-p", "e": "核采样 (Nucleus Sampling)", "c": "核心概念", "ic": "🎯", "d": "Top-p（核采样）是与温度并列的输出控制参数。原理是：模型会为每个候选Token计算概率，Top-p设置一个累积概率阈值（如0.9），只从'累积概率达到该阈值的最优候选集合'中采样，跳过概率过低的'尾巴'。例如Top-p=0.9表示从概率最高的那些Token中选取，直到它们的概率之和达到90%，然后在这组Token中按概率随机选择。效果上，Top-p越小输出越集中稳定，越大越发散。它与温度的区别：温度是'重新加权'所有候选的概率分布，Top-p是'截断'低概率候选；实践中两者都能调节随机性，官方建议只调其中一个，避免叠加导致输出不可控。工程经验：追求稳定输出设Top-p=0.1~0.3；一般对话设0.8~0.9；创意任务可设0.95以上。多数API同时暴露temperature和top_p参数，不设置时各模型有默认值（多数为0.7~1.0和1.0）。", "k": ["按累积概率截断候选Token集合", "Top-p越小越稳定，越大越发散", "与温度二选一调整，避免叠加失控", "API中通常与temperature并列暴露", "常见取值：稳定0.1~0.3，对话0.8~0.9"], "r": ["温度", "推理"]}, {"n": "涌现能力", "e": "Emergent Ability", "c": "核心概念", "ic": "💥", "d": "涌现能力指大模型在参数量和数据量跨过某一阈值后，'突然'出现的、在小模型上完全不存在的能力——如多步推理、代码生成、类比理解、遵循复杂指令等。它并非被显式编程或单独训练出来，而是规模效应带来的质变，这是大模型与小模型最本质的差异，也是'大'字的核心价值。典型案例：GPT-3（175B）之前的模型几乎不会写代码，而GPT-3之后代码能力突飞猛进；规模继续扩大后，思维链推理、工具调用等高级能力陆续涌现。不过学界对'涌现'的性质仍有争论：部分研究认为所谓涌现可能只是评测方式带来的'突然变好'假象，能力其实是平滑提升的。对普通用户而言，理解涌现能力有助于明白'为什么越大的模型越聪明'——不是单纯知识多，而是出现了小模型结构上做不到的推理泛化能力。这也解释了为什么模型厂商每年迭代，参数和架构不断升级，能力台阶式跃升。", "k": ["规模跨阈值后突然出现的新能力", "如多步推理、代码、指令遵循等", "不是显式训练出来的，是规模质变", "学界对涌现性质仍有争论", "解释'大模型为何更聪明'的核心概念"], "r": ["大模型", "缩放定律", "推理模型"]}, {"n": "幻觉", "e": "Hallucination", "c": "核心概念", "ic": "👻", "d": "幻觉指模型生成'看似合理但实际错误或虚构'内容的现象，包括编造事实、张冠李戴、胡编引用、自信地给出错误答案等。成因主要有：一、训练数据本身有错误或过时信息；二、模型本质是概率预测，为流畅性会'脑补'不存在的细节；三、知识截止日期之后的'新事件'模型天然不知情；四、长上下文中信息冲突时模型可能混淆。幻觉在以下场景危害尤甚：医疗建议、法律条文引用、数字财报、新闻事件、历史人物生卒年等——这正是很多科普类应用要求'数据逐条核对'的原因。应对策略：一、给模型提供可查证的资料（RAG检索增强），要求其'只依据资料回答'；二、开启联网搜索功能，让模型查证后再答；三、提示词中明确要求'不知道就说不知道'；四、对关键事实人工复核；五、使用推理模型（o系列、DeepSeek R1等）减少简单幻觉。需要强调：没有任何大模型能做到零幻觉，'宁缺毋滥'是用户应该掌握的判断原则。", "k": ["生成看似合理但错误/虚构的内容", "成因：数据错误、概率脑补、知识过期", "医疗/法律/数字场景危害最大", "对策：RAG、联网搜索、提示约束、人工复核", "无模型能做到零幻觉，需保持警惕"], "r": ["RAG", "基准测试", "推理模型", "大模型"]}, {"n": "缩放定律", "e": "Scaling Law", "c": "核心概念", "ic": "📈", "d": "缩放定律（Scaling Law）是OpenAI在2020年提出的经验规律：模型性能与参数量、训练数据量、计算量之间存在幂律关系——在合理范围内，三者同比例放大，模型能力会可预测地提升。它奠定了'大力出奇迹'的行业共识，也是为什么各大厂商疯狂堆算力、抢GPU、囤数据。后续发展：2022年Chinchilla定律修正了'参数与数据量需同步增长'的结论（此前模型'虚胖'，数据不足导致参数浪费）；2024年后行业发现'智能缩放'——训练时教模型多思考（推理时算力增加）也能显著提智，代表是OpenAI o系列'思维链'模型；再到2025-2026年，'测试时计算'（Test-time Compute）成为新的扩展方向，模型回答前先'想一会儿'。对普通用户的意义：理解缩放定律就知道'模型每代都在变大变强是必然趋势'，也知道'参数量不变靠算法优化也能提效'（如DeepSeek的MLA注意力、MoE架构用更少算力达到接近效果）。", "k": ["性能与参数/数据/算力呈幂律关系", "Chinchilla定律：参数与数据要同步增长", "新方向：推理时计算(Test-time Compute)", "解释厂商为何疯狂堆算力", "算法优化可部分替代参数增长"], "r": ["大模型", "涌现能力", "推理模型", "Transformer"]}, {"n": "推理模型", "e": "Reasoning Model", "c": "核心概念", "ic": "🧩", "d": "推理模型（Reasoning Model），又称思考模型，是2024年起崛起的新模型类别，代表有 OpenAI o系列、DeepSeek R1、Kimi K2 Thinking、Qwen3 Thinking 等。与传统对话模型'看到问题立即作答'不同，推理模型在给出答案前会先生成一段内部'思维链'（Chain of Thought），像人一样分步推理、自我检查、纠错，因此擅长数学竞赛题、复杂编程、逻辑谜题、多步规划等硬核任务。代价是：回答更慢（要多想几秒到几分钟）、消耗更多Token（思考过程也算钱）、简单问题杀鸡用牛刀。训练上，推理能力主要来自强化学习（如GRPO算法）+大规模推理数据。2025-2026年趋势是'思考与对话融合'：模型可按需切换思考模式，简单问题秒答、难题自动深度思考（如DeepSeek V4、Qwen3.7的思考开关）。选择建议：做数学/算法/逻辑/深度分析任务选推理模型；日常聊天、快速问答、翻译润色用普通对话模型更划算。", "k": ["回答前先内部'思维链'分步推理", "擅长数学/编程/逻辑/规划等硬任务", "代价：更慢、Token消耗更大", "强化学习(GRPO)+推理数据训练而成", "新一代模型支持按需开关思考模式"], "r": ["思维链", "GRPO", "温度", "大模型"]}, {"n": "Transformer", "e": "Transformer", "c": "模型架构", "ic": "🏗️", "d": "Transformer是2017年Google在论文《Attention Is All You Need》中提出的神经网络架构，是当前所有主流大模型（GPT、Claude、Gemini、DeepSeek、Qwen等）的基石，因此有'所有大模型都是Transformer'的说法。它的核心创新是注意力机制（Attention）：让模型在处理每个词时，能同时'关注'到句子中所有其他词，并计算它们之间的关联权重，从而彻底解决早期RNN/LSTM模型'只能顺序读取、长句忘词'的痛点。Transformer由编码器（Encoder）和解码器（Decoder）两部分组成：编码器把输入文本编码成向量，解码器逐词生成输出。当前主流对话大模型几乎都采用'仅解码器（Decoder-only）'结构。它的关键组件包括：多头注意力（并行多组注意力头捕捉不同关系）、位置编码（让模型知道词的顺序）、层归一化与残差连接（让深层网络训练稳定）。Transformer的成功带来了并行计算的革命——所有词可以同时计算（不像RNN必须逐个处理），这让GPU大规模并行训练成为可能，直接催生了GPT系列和整个大模型时代。", "k": ["2017年Google提出，大模型的基石架构", "核心是注意力机制，解决长距离依赖", "主流大模型均采用Decoder-only结构", "并行计算友好，GPU训练效率高", "关键组件：多头注意力/位置编码/残差连接"], "r": ["注意力机制", "多头注意力", "位置编码", "大模型"]}, {"n": "注意力机制", "e": "Attention", "c": "模型架构", "ic": "👁️", "d": "注意力机制（Attention）是Transformer的核心组件，通俗理解：让模型在生成/理解某个词时，自动'分配注意力'给句子中所有其他词，注意力权重高的词对当前词影响大。例如处理'苹果公司发布了新iPhone'时，模型理解'苹果'时会重点关注'公司''发布''iPhone'这些词，而不是'水果'语义。实现上，每个词都被转换成三个向量：查询（Query）、键（Key）、值（Value），通过'查询与键的点积'计算注意力分数，再用softmax归一化成权重，加权求和值向量得到输出。注意力机制的最大价值是解决了RNN等旧架构'信息随距离衰减'的问题——无论两个词隔多远，注意力都能直接建立关联，这被称为'长距离依赖'能力。它还是可解释性研究的重要对象：研究者通过可视化注意力权重，能看到模型'在看什么'。2024年之后，DeepSeek提出的MLA（多头潜在注意力）等改进版本，在保持效果的同时大幅降低KV缓存占用和推理成本，成为新模型的标配。", "k": ["让模型关注句子中所有词并计算关联", "Q/K/V三个向量参与计算", "解决长距离依赖，是Transformer核心", "可解释性研究关注注意力可视化", "MLA等改进降低推理成本"], "r": ["Transformer", "多头注意力", "KV Cache"]}, {"n": "多头注意力", "e": "Multi-Head Attention (MHA)", "c": "模型架构", "ic": "🔀", "d": "多头注意力（Multi-Head Attention）是Transformer的重要设计：把注意力计算拆成多个'头'并行执行，每个头学习不同的关联模式。例如有的头关注语法关系（主语-谓语），有的头关注指代关系（'它'指代什么），有的头关注语义相似性，有的头甚至关注位置距离。论文使用8个注意力头（可配置），每个头在自己的子空间里计算注意力，最后把所有头的结果拼接起来再线性变换。为什么多头有效？单头注意力只能学习一种加权模式，表达能力有限；多头让模型'多角度'理解文本，类似一个团队从不同专业视角审阅同一份材料，综合结论更全面。这是Transformer相比早期注意力模型的关键改进之一。工程上，多头注意力可以矩阵并行计算，GPU友好；但头数增加也带来参数和算力开销，因此后来的GQA（分组查询注意力）、MLA等变体通过共享KV来降本，被Llama 3、DeepSeek等大量采用。", "k": ["拆成多个头并行学习不同关联模式", "不同头关注语法/指代/语义/位置等", "增强模型表达能力的核心设计", "GQA/MLA等变体降低KV缓存成本", "所有主流大模型标配"], "r": ["注意力机制", "Transformer", "KV Cache"]}, {"n": "混合专家模型", "e": "Mixture of Experts (MoE)", "c": "模型架构", "ic": "🧑‍🔬", "d": "混合专家模型（MoE）是一种'分工协作'的架构：模型内部包含多个专家子网络（Expert），每次处理一个Token时，由门控网络（Router）动态选择其中几个专家参与计算。典型代表：DeepSeek V3/V4（671B总参数，每Token激活37B）、Qwen3 235B-A22B（总235B、激活22B）、Llama 4 Maverick（总400B、激活17B）、GLM-4.5（总355B、激活31B）。MoE的核心理念是'总参数大但激活参数小'：总参数量决定模型'知识容量'，激活参数量决定单次计算的'成本与速度'，从而实现'接近大模型效果、只有小模型成本'。代价是：一、显存占用高（全部专家权重都要加载）；二、路由均衡性需要训练技巧；三、推理调度复杂。2025年后行业出现'真MoE'与'伪MoE'之争：早期一些模型只是'多个专家拼接'效果不佳，而DeepSeek等通过细粒度专家+共享专家设计真正发挥出MoE优势，大幅拉低了顶级模型的使用成本（DeepSeek API价格远低于同级别闭源模型）。", "k": ["门控网络动态选择专家参与计算", "总参数大、激活参数小的'大而省'方案", "代表：DeepSeek V3/V4、Qwen3-235B、Llama 4", "显存占用高但单Token成本低", "2025年后成为开源模型主流架构"], "r": ["参数", "大模型", "Transformer"]}, {"n": "位置编码", "e": "Positional Encoding", "c": "模型架构", "ic": "📍", "d": "位置编码（Positional Encoding）解决Transformer的一个天然缺陷：注意力机制本身'不分先后'——'猫追狗'和'狗追猫'的词向量完全相同，模型无法知道顺序。位置编码就是把词的顺序信息注入模型。早期使用正弦余弦函数生成固定位置向量（原始Transformer方案）；后来主流模型改用可学习的绝对位置编码（GPT-2/3），再后来发展出旋转位置编码RoPE（Llama、Qwen、DeepSeek等大量采用）。RoPE通过旋转矩阵把位置信息编码进向量，天然支持外推（模型能处理比训练时更长的序列）和相对位置感知，是百万级长上下文的关键技术之一。位置编码还牵涉长上下文扩展技术：NTK缩放、YaRN、ALiBi等，都是为了让模型'看得更远'。对普通用户而言，理解位置编码有助于明白：'为什么模型对超长文本的处理能力与训练时设计的位置编码方案强相关'，以及'为什么某些模型宣称支持超长上下文但效果打折'——位置编码外推能力是重要原因。", "k": ["让模型感知词序，弥补注意力无顺序缺陷", "RoPE旋转位置编码是当前主流", "支持长上下文外推的关键技术", "NTK/YaRN等扩展技术依赖位置编码", "理解'宣称长上下文但效果打折'现象"], "r": ["Transformer", "注意力机制", "上下文窗口"]}, {"n": "KV Cache", "e": "KV Cache（键值缓存）", "c": "模型架构", "ic": "🗄️", "d": "KV Cache（键值缓存）是大模型推理加速的核心技术。生成文本时，模型是'逐Token'生成的：每生成一个新词，都需要让所有之前的词'重新过一遍注意力'。如果每次都完整重算，成本随长度线性爆炸。KV Cache的思路：把已处理Token的K（键）和V（值）向量缓存下来，生成新Token时只需计算新Token的注意力，直接读取缓存，大幅减少重复计算。这解释了几个常见现象：一、对话越长，每次回复越快（因为缓存已积累，无需重算前文）——前提是显存足够；二、长对话容易'OOM内存不足'，因为KV缓存随上下文线性增长，占满显存；三、上下文窗口越长，KV缓存越大，这也是长上下文模型推理成本高的主因。针对KV缓存膨胀，业界提出GQA（分组查询注意力，Llama 3采用）、MLA（多头潜在注意力，DeepSeek采用）、量化KV等优化，把KV缓存压缩数倍。DeepSeek-V2起采用的MLA让KV缓存降为传统方案的约1/15，是DeepSeek推理成本远低于同行的关键技术。", "k": ["缓存已算过的K/V向量，避免重复计算", "对话越长回复越快（缓存复用）", "长对话显存不足的元凶", "GQA/MLA技术大幅压缩缓存", "DeepSeek MLA是降本关键"], "r": ["注意力机制", "多头注意力", "上下文窗口"]}, {"n": "层归一化", "e": "Layer Normalization", "c": "模型架构", "ic": "📐", "d": "层归一化（Layer Normalization）是让深度网络'训练得动'的关键技术。神经网络训练时，每层输入的数据分布会随参数更新不断变化（内部协变量偏移），导致深层网络训练不稳定、收敛慢。层归一化的做法：对每个样本的某一层所有神经元的激活值，计算均值和方差，然后归一化到标准分布，再加回可学习的缩放和平移参数。效果是让每一层输入分布稳定，允许使用更大的学习率，加速收敛。Transformer中归一化的位置经历了演变：原始Transformer是'后归一化'（Post-LN，注意力后归一化），后来GPT系列采用'前归一化'（Pre-LN，注意力前归一化）配合残差连接，训练更稳定；再后来DeepNorm、QK-Norm等改进进一步提升了深层模型（如数百层的超大模型）的稳定性。对非技术用户，层归一化属于'看不见但不可或缺'的基础设施——没有它，千亿级模型根本无法稳定训练。它是Transformer四大基础组件（注意力、位置编码、归一化、残差连接）之一。", "k": ["稳定每层输入分布，让深层网络可训练", "Pre-LN/Post-LN等不同放置方案", "支持超大模型稳定训练", "Transformer四大基础组件之一", "与残差连接配套使用"], "r": ["Transformer", "残差连接"]}, {"n": "残差连接", "e": "Residual Connection", "c": "模型架构", "ic": "🔗", "d": "残差连接（Residual Connection，也称跳跃连接）是2015年ResNet提出的技术，核心思想：让每一层的输出等于'本层计算结果+原始输入'（F(x)+x）。这样做的价值：一、解决梯度消失问题——深层网络反向传播时梯度容易逐层衰减到几乎为零，导致浅层学不到东西；有了跳跃连接，梯度可以直接'抄近路'传回浅层，让数百层的模型也能有效训练；二、让网络退化问题缓解——即使某层学不到新东西，至少保留原始输入，性能不会下降。Transformer架构中每个子层（注意力层、前馈层）都被残差连接包裹，配合层归一化使用，这也是GPT等模型能堆叠几十上百层的基础。直观理解：残差连接相当于给模型修了一条'高速公路'，信息可以直接从输入层直达输出层，中间层的职责变成'在已有信息上做增量改进'。它对大模型的意义与层归一化并列——没有它们，就没有今天的千亿万亿参数模型。", "k": ["输出=本层结果+原始输入(F(x)+x)", "解决深层网络梯度消失问题", "信息可'抄近路'直达浅层", "Transformer每个子层必备", "与层归一化并列的稳定训练基础"], "r": ["Transformer", "层归一化"]}, {"n": "仅解码器结构", "e": "Decoder-only", "c": "模型架构", "ic": "🗣️", "d": "仅解码器结构（Decoder-only）指模型只使用Transformer的解码器部分（去掉编码器），这是当前几乎所有主流对话大模型采用的结构（GPT系列、Claude、Gemini、Llama、DeepSeek、Qwen等）。为什么大家都选它？一、生成任务本质是'逐个预测下一个Token'，解码器天然匹配；二、架构统一简洁，训练和推理管线成熟；三、编码器-解码器（Encoder-Decoder，如T5、BART）模型擅长'理解后改写'（翻译、摘要），但需要先看完整输入再生成，而Decoder-only能更好地支持自由对话、续写、通用生成；四、统一结构便于规模扩展（同一套代码从7B扩到千亿级）。ChatGPT成功之后，行业基本放弃了Encoder-Decoder路线，连Google也转向Gemini的Decoder-only。理解这一点能帮你分辨：当有人说'这个模型是Decoder-only'，意思是'它跟GPT是同类结构，适合做对话/生成'；而像BERT这类'仅编码器（Encoder-only）'模型擅长理解任务（分类、检索），但不擅长生成，已被大模型时代边缘化。", "k": ["只用Transformer解码器的结构", "GPT/Claude/Gemini等主流模型通用", "擅长自由对话与文本生成", "Encoder-only（BERT类）专精理解任务", "行业已基本统一到Decoder-only"], "r": ["Transformer", "大模型"]}, {"n": "预训练", "e": "Pre-training", "c": "训练方法", "ic": "🏋️", "d": "预训练（Pre-training）是大模型诞生的第一阶段：用海量无标注文本（互联网抓取、书籍、论文、代码等，通常数万亿Token）训练模型学习语言规律。核心任务是'预测下一个Token'（自监督学习），模型不需要人工标注数据，从文本本身获得监督信号。经过预训练，模型掌握了词汇、语法、常识、推理雏形和大量世界知识。预训练的成本极其高昂：一次千亿级模型的预训练需要数千张高端GPU运行数个月，耗电成本以亿计（例如Meta训练Llama 3启用了2个各含2.4万张H100 GPU的集群，总计约5万张H100）。预训练完成后，模型是'知识渊博但不太听话'的基座模型：能续写、能算概率，但不会遵循指令、不会对话。因此还需要后续阶段——监督微调（SFT）让它学会回答问题，对齐（RLHF等）让它符合人类偏好。2025年后的趋势：'预训练数据枯竭'论调出现，高质量数据成为稀缺资源；合成数据、数据配比优化成为新战场；同时行业从'更大预训练'转向'更聪明的后训练'（强化学习、推理能力训练）。", "k": ["用海量无标注文本学习语言规律", "任务：预测下一个Token（自监督）", "成本极高：数千GPU+数亿电费", "产物是'知识渊博但不听话'的基座模型", "后训练(SFT/RLHF)决定'听不听话'"], "r": ["SFT", "RLHF", "大模型", "缩放定律"]}, {"n": "监督微调", "e": "Supervised Fine-Tuning (SFT)", "c": "训练方法", "ic": "📝", "d": "监督微调（SFT）是大模型训练的第二阶段：用'指令-正确回答'配对数据（由人类标注或高级模型生成）继续训练预训练好的基座模型，让它学会'回答问题而不是续写'。通俗理解：预训练让模型'读万卷书'成为知识渊博的'学者'，但学者不会好好跟你对话；SFT就是用大量'问题和标准答案'的示例教它'如何回答'。SFT数据质量极其重要——一份高质量的SFT数据集（通常几十万到几百万条）能让模型能力脱胎换骨，而低质量数据会污染模型。SFT的成本远低于预训练（通常数百到数千GPU·小时）。SFT的进阶形式：一、指令微调（Instruction Tuning），用各种任务指令训练，让模型学会'听懂人话'；二、领域微调，用垂直领域数据微调出法律/医疗/金融专用模型；三、对话微调，用多轮对话数据训练聊天能力。注意：SFT只能教会模型'模仿'正确行为，要让模型真正'愿意'按照人类偏好回答，还需要RLHF等对齐步骤。", "k": ["用指令-回答配对数据继续训练", "让基座模型从'续写'变为'答题'", "数据质量决定微调效果", "领域微调=垂直行业专用模型", "SFT是RLHF的前提"], "r": ["预训练", "RLHF", "LoRA"]}, {"n": "RLHF", "e": "Reinforcement Learning from Human Feedback", "c": "训练方法", "ic": "🎯", "d": "RLHF（基于人类反馈的强化学习）是让大模型'对齐人类偏好'的核心技术，ChatGPT成功的功臣，2022年由OpenAI（InstructGPT论文）系统化提出。完整流程分三步：一、训练奖励模型（Reward Model）——让人类对同一问题的多个模型回答打分排序，训练一个'模拟人类偏好'的评分器；二、用奖励模型给模型的输出打分，作为强化学习的奖励信号；三、用强化学习算法（经典为PPO）微调模型，让模型学会'说人类更喜欢的话'。RLHF解决了SFT的局限：SFT只是'模仿'标注者的答案，而RLHF让模型理解'什么样的回答更好'——更详细、更诚实、更无害。同时RLHF也是模型'个性'的来源（不同的对齐策略造就不同风格的模型）。但RLHF成本高、训练不稳定（PPO超参数敏感），且奖励模型可能被'钻空子'（模型学会迎合奖励模型而非真实用户）。为此业界发展出DPO、GRPO等替代方案，其中DeepSeek采用的GRPO不需要独立奖励模型和Critic网络，训练更简单高效，被广泛认为是RLHF 2.0。", "k": ["三步流程：奖励模型→打分→强化学习", "让模型对齐人类偏好，ChatGPT功臣", "经典算法PPO，成本高且不稳定", "DPO/GRPO是更高效的替代方案", "DeepSeek的GRPO推动行业转向"], "r": ["预训练", "SFT", "PPO", "DPO", "GRPO"]}, {"n": "PPO", "e": "Proximal Policy Optimization", "c": "训练方法", "ic": "🔄", "d": "PPO（近端策略优化）是2017年OpenAI提出的强化学习算法，RLHF的标准实现，也是大模型'从人类反馈中学习'的主力算法。核心思想：在更新模型策略时，限制每次更新的幅度不要太大（用重要性采样比率加裁剪约束），防止策略'跑偏'导致训练崩溃。它相比早期算法（如TRPO）实现更简单、超参数更稳、样本效率更高。在RLHF中的角色：奖励模型打分后，PPO负责'指挥'大模型调整自己的生成策略以获取更高奖励。PPO的工程痛点：一、需要同时维护四个网络（策略模型、参考模型、奖励模型、价值Critic模型），显存和算力开销巨大；二、超参数敏感，训练不稳定；三、奖励模型（RM）本身可能被'攻击'，模型学会输出'奖励模型喜欢但人类不喜欢'的内容（reward hacking）。正因为这些痛点，2024年后业界转向更轻量的替代方案：DPO（直接把人类偏好变成监督信号，省掉奖励模型和强化循环）和GRPO（省掉Critic网络，用组内相对奖励，DeepSeek-R1采用）。理解PPO与DPO/GRPO的区别，是看懂'对齐技术发展'的关键。", "k": ["RLHF的标准强化学习算法", "限制更新幅度防止训练崩溃", "需维护4个网络，开销大", "超参数敏感，有reward hacking风险", "DPO/GRPO是更轻的替代"], "r": ["RLHF", "DPO", "GRPO"]}, {"n": "DPO", "e": "Direct Preference Optimization", "c": "训练方法", "ic": "⚖️", "d": "DPO（直接偏好优化）是2023年斯坦福团队提出的RLHF替代方案，核心突破：不需要训练独立的奖励模型，也不需要复杂的强化学习循环，直接把'人类偏好数据'（同一问题的好回答vs差回答）转化为训练信号，通过简单的监督式目标让模型学会偏好好回答。为什么能这样？DPO的理论证明：RLHF的最优策略可以用'隐式奖励'表示，因此可以直接从偏好数据中推导出训练目标。DPO的优势：一、训练简单稳定，只需模型本身+参考模型，显存减半；二、不依赖奖励模型，避免了reward hacking；三、训练速度快、容易复现。因此DPO迅速成为开源社区微调对齐的主流（Llama、Qwen等社区大量使用）。局限：DPO对偏好数据质量敏感，且只能利用'两两比较'的偏好，无法像PPO那样灵活处理各类奖励信号。2024-2025年后，GRPO（组相对策略优化，DeepSeek-R1使用）结合了DPO的简单性和强化学习的强大，成为新一代推理模型训练的首选，Kimi K2、Qwen3等都采用了类似路线。", "k": ["直接优化偏好，无需奖励模型", "理论：最优策略可由隐式奖励表示", "训练简单稳定、显存减半", "开源社区微调的主流方法", "GRPO是DPO思路的强化学习进化"], "r": ["RLHF", "PPO", "GRPO"]}, {"n": "GRPO", "e": "Group Relative Policy Optimization", "c": "训练方法", "ic": "🧮", "d": "GRPO（组相对策略优化）是DeepSeek在2024年提出的强化学习算法，因DeepSeek-R1的成功而轰动业界，被认为是'强化学习2.0'。核心创新：PPO需要价值Critic网络来估计基线（这是又大又难训的部分），GRPO干脆去掉Critic——对同一个问题采样一组（Group）回答，用组内回答的相对表现（如正确与否、奖励高低）作为基线来计算优势，让模型学习'比组内平均更好的回答'。好处：一、省掉Critic网络，训练显存和算力大幅下降；二、训练更稳定，超参数更少；三、特别适合'规则可验证'的任务（数学答案对错、代码能否运行），DeepSeek-R1正是用GRPO+规则奖励，在没有大量人类标注的情况下训练出强大的推理能力。GRPO标志着大模型训练从'人类反馈打分'走向'自动化验证'：只要任务有客观标准（数学、编程、逻辑），就能无限合成训练数据自我进化。这也是2025-2026年推理模型爆发式进步的技术基础——Kimi K2、Qwen3、GLM-5等新一代模型都采用GRPO路线。", "k": ["DeepSeek提出，省掉Critic网络", "组内相对奖励做基线，训练更省更稳", "适合规则可验证任务(数学/代码)", "R1推理能力突破的技术基础", "2025-2026新一代模型标配"], "r": ["RLHF", "PPO", "DPO", "推理模型"]}, {"n": "LoRA", "e": "Low-Rank Adaptation", "c": "训练方法", "ic": "🧬", "d": "LoRA（低秩适配）是2021年微软提出的高效微调技术，核心思想：全量微调需要更新模型全部几千亿参数，开销巨大；LoRA冻结原模型权重不动，只训练一小部分新增的'低秩矩阵'（秩通常为8~128），把更新量ΔW分解为两个小矩阵A×B。效果上，LoRA用不到1%的可训练参数达到接近全量微调的效果，显存需求从'装得下全模型'降到'装得下小矩阵'。这让普通开发者和中小企业也能微调大模型。实际应用：一、消费级GPU（如24GB显存的4090）上微调7B~70B模型；二、领域定制（法律、医疗、金融专业模型）；三、LoRA可叠加/可插拔——同一个基座模型挂多个LoRA适配器实现多任务，切换无需重启；四、QLoRA（量化版LoRA）进一步把基座模型量化到4bit，显存需求再降数倍。代价：LoRA效果略逊于全量微调（复杂能力可能有损耗），且需要额外合并或加载适配器。开源生态中，几乎所有开源模型（Llama、Qwen、DeepSeek）的社区微调都基于LoRA/QLoRA，Hugging Face的PEFT库是标准实现。", "k": ["冻结原权重，只训练低秩小矩阵", "不到1%参数达到接近全量微调效果", "消费级GPU可微调大模型", "QLoRA=量化+LoRA，显存再降数倍", "开源生态微调的标准方案"], "r": ["SFT", "量化", "本地部署"]}, {"n": "模型量化", "e": "Quantization", "c": "训练方法", "ic": "🔢", "d": "模型量化是把模型权重从高精度（32位浮点FP32、16位BF16）压缩到低精度（8位INT8、4位INT4甚至更低）的技术，核心目的是降低显存占用、加快推理、减少成本。原理：神经网络对权重精度不敏感，把连续的浮点数'四舍五入'到离散的低精度整数，会带来少量精度损失，但换来显存直降4~8倍、推理速度翻倍。常见量化方案：一、PTQ（训练后量化，如GPTQ、AWQ），训练完直接量化，简单但精度损失略大；二、QAT（量化感知训练），训练时就考虑量化误差，效果更好但成本高；三、动态量化（GGUF/llama.cpp的K-quants），逐层按需量化。量化与开源生态关系紧密：本地跑模型的Ollama、llama.cpp基本都加载量化版模型，例如Qwen3-8B的4bit版本显存只需约5GB，普通电脑就能跑。工程经验：4bit量化适合对话/创意任务，精度损失感知不明显；但代码生成、数学推理、长文档分析等敏感任务建议用8bit或原版，因为量化可能放大多步推理中的误差。闭源API模型由厂商内部做优化（如FP8推理），用户无需关心。", "k": ["权重从FP16压缩到INT8/INT4", "显存降4~8倍，速度翻倍", "PTQ简单、QAT效果好", "GGUF/llama.cpp本地运行依赖量化", "敏感任务建议8bit或原版"], "r": ["LoRA", "本地部署", "参数"]}, {"n": "知识蒸馏", "e": "Distillation", "c": "训练方法", "ic": "🪄", "d": "知识蒸馏（Distillation）是'大模型教小模型'的技术：用一个强大的教师模型（如GPT-5.6）的输出作为训练数据，训练一个更小的学生模型（如7B），让学生模型模仿教师的行为。直观理解：'好老师把毕生功力传给徒弟'。关键技巧：一、软标签——不只是学教师的最终答案，还学教师输出各选项的概率分布（包含'不确定度'信息）；二、思维链蒸馏——让教师输出'推理过程'，学生学到的不只是答案还有方法（DeepSeek-R1蒸馏出R1-Distill系列小模型，效果超过同尺寸开源模型）；三、数据增强——用教师生成多样化数据覆盖更多场景。蒸馏的价值：一、让小模型在极小规模达到大模型七八成能力，成本和延迟大幅下降（适合手机端、边缘设备）；二、API厂商的'Flash/Lite/速'版本往往就是蒸馏或小参数量产物；三、训练数据的'知识提纯'。局限：学生模型天花板受限于教师——'蒸馏不出教师没有的能力'，且蒸馏可能放大教师的幻觉。注意区分：蒸馏是模型层面的压缩，与API层面的'模型路由'（简单问题自动用便宜模型）不同但常配合使用。", "k": ["教师模型输出当训练数据训练小模型", "学答案也学推理过程和概率分布", "Flash/Lite版常是蒸馏产物", "小模型可达大模型七八成能力", "天花板受限于教师，可能放大幻觉"], "r": ["大模型", "参数", "SFT"]}, {"n": "合成数据", "e": "Synthetic Data", "c": "训练方法", "ic": "🧪", "d": "合成数据指不是来自真实世界（人类写作、传感器采集），而是由AI模型（通常是更强的大模型）生成的训练数据。2024-2026年合成数据成为行业核心议题，背景是'真实数据快被用完了'：互联网高质量文本量有限，预训练数据可能在2026-2028年耗尽。合成数据的作用：一、数据扩充——用教师模型生成高质量问答、推理链、代码，补充训练集（SFT和RLHF阶段尤其常用，DeepSeek-R1的推理训练数据基本全是合成数据）；二、自我进化——模型自己生成数据自己练，形成'数据飞轮'（Kimi K2、Qwen3的迭代都依赖大规模合成推理数据）；三、隐私与领域补充——医疗、金融等敏感领域可用合成数据规避隐私问题。风险与争议：一、模型崩溃（Model Collapse）——用AI生成数据反复训练，模型会逐渐'退化'、失去多样性、错误累积（斯坦福研究警告'以AI喂AI会中毒'）；二、合成数据质量参差，低质量合成数据反而伤害模型；三、版权与真实性争议。行业共识：'合成数据是增量，不是替代'——混合真实数据与高质量合成数据（配比优化）才是正确路径。", "k": ["AI生成的数据，用于训练AI", "缓解真实数据枯竭危机", "推理模型训练大量依赖合成数据", "有模型崩溃风险(以AI喂AI会退化)", "正确姿势：真实+高质量合成混合"], "r": ["预训练", "SFT", "推理模型", "GRPO"]}, {"n": "推理", "e": "Inference", "c": "推理与应用", "ic": "⚡", "d": "推理（Inference）指模型训练完成后，用训练好的模型对新输入做预测（生成回答）的过程，是用户每次提问时实际发生的环节。与大模型相关的'推理'有两个含义需区分：一、工程上的推理（Inference）——模型跑一次前向计算输出结果，涉及速度（每秒Token数）、延迟（首Token时间）、吞吐（并发能力）、显存占用等指标；二、能力上的推理（Reasoning）——模型进行逻辑思考、多步推导的能力，即推理模型中的'推理'。工程推理的核心优化方向：一、KV Cache复用（见KV Cache词条）；二、投机解码（Speculative Decoding）——用小模型先草拟、大模型验证，速度提升2~3倍；三、批处理（Batching）——多个请求合并计算提高GPU利用率，这也是API为什么并发请求更便宜；四、量化降低显存；五、vLLM等推理框架的PagedAttention优化显存管理。对普通用户的影响：推理成本占API价格的大头（输出Token比输入Token贵3~10倍）；模型'生成快不快'取决于推理优化水平，这就是为什么有些模型标称参数大但'打字飞快'。", "k": ["模型训练后用新输入生成输出的过程", "工程推理：速度/延迟/吞吐/显存指标", "能力推理：模型思考能力，即Reasoning", "KV Cache/投机解码/批处理是提速关键", "输出Token比输入Token贵3~10倍"], "r": ["KV Cache", "API", "温度", "本地部署"]}, {"n": "流式输出", "e": "Streaming Output", "c": "推理与应用", "ic": "📡", "d": "流式输出（Streaming）指模型不是一次性生成完整回答再发送，而是'边说边发'——生成一个Token就推送一个Token，用户界面逐字显示。这就是ChatGPT、DeepSeek、豆包等应用里'打字机效果'的来源。流式输出的价值：一、显著降低用户的感知等待时间——即使完整生成需要10秒，用户1秒后就能看到内容开始流动，体验远好于干等10秒；二、给用户'即时反馈'，增强交互感；三、长回答（万字报告）可以边生成边阅读，中途可停止。实现原理：HTTP流式传输（SSE，Server-Sent Events），API返回的不是单一JSON，而是一连串数据块，每个块包含一个或多个新Token。工程注意事项：一、流式模式下'\n'换行符是内容的一部分，不能简单按行解析；二、首Token延迟（TTFT）是流式体验的关键指标，厂商优化重点；三、前端需要支持增量渲染（如Markdown实时解析）。用户感知层面：如果某个AI应用回答'一字一字蹦出来'，说明用了流式；如果'等很久然后一次性出现'，则是非流式。流式+流式兼容（客户端断连时服务端自动停止计费）是2025年后主流API的标配能力。", "k": ["生成一个Token就推送一个Token", "'打字机效果'的来源，体验更佳", "SSE协议实现，逐块传输", "首Token延迟(TTFT)是体验关键", "流式中途可停止，节省费用"], "r": ["推理", "API"]}, {"n": "函数调用", "e": "Function Calling / Tool Use", "c": "推理与应用", "ic": "🔧", "d": "函数调用（Function Calling，也称工具调用Tool Use）是让大模型'调用外部工具'的能力：开发者预先定义一组函数（如查天气API、执行SQL、发邮件），模型在对话中判断'当前需要用哪个函数、传什么参数'，然后以结构化JSON形式输出调用指令，程序执行后把结果返回给模型继续回答。通俗理解：给模型装上'手'，让它不仅能说还能做。典型流程：用户问'北京明天天气'→模型识别需要查天气函数→输出{查询城市:'北京',日期:'明天'}→程序调天气API→结果返回模型→模型组织语言回答。函数调用的价值：一、让模型接入实时数据（天气、股票、新闻），弥补知识截止问题；二、让模型执行操作（订票、下单、发消息），这是AI Agent（智能体）的基石；三、结构化输出减少幻觉（答案由真实API数据支撑）。主流模型（GPT、Claude、Gemini、DeepSeek、Qwen、GLM等）均原生支持函数调用，开发框架（OpenAI SDK、LangChain、Dify等）提供标准化封装。2025年后'原生工具调用'（模型训练时直接学工具用法）取代早期'提示词教工具'方案，准确率大幅提升。", "k": ["模型输出JSON调用外部工具", "给模型装'手'，能查能算能操作", "AI Agent的基石能力", "接入实时数据弥补知识截止", "主流模型原生支持，准确率高"], "r": ["Agent", "RAG", "API"]}, {"n": "RAG", "e": "Retrieval-Augmented Generation", "c": "推理与应用", "ic": "📚", "d": "RAG（检索增强生成）是解决'模型不知道/记不住/会幻觉'问题的黄金方案：在模型回答前，先从外部知识库检索与问题相关的资料，把检索到的内容拼进提示词，让模型'依据资料'回答。流程：一、用户提问；二、把问题转成向量，在向量数据库中检索最相似的文档片段（通常是企业文档、产品手册、私有知识库）；三、把检索结果+问题一起发给模型；四、模型基于检索内容生成答案并注明出处。RAG的价值：一、让模型掌握私有/最新知识（内部文档、新产品资料），无需重训模型；二、大幅降低幻觉——模型'有据可依'；三、成本远低于微调（不用训练）；四、答案可追溯（引用来源）。这正是'企业知识库问答助手'类产品的标准架构。RAG vs 微调：RAG适合'知识型'需求（查资料、问事实，要求最新准确），微调适合'行为风格型'需求（学会特定输出格式、领域表达习惯）。2025年后RAG升级方向：GraphRAG（引入知识图谱）、Agentic RAG（智能体自主多轮检索）、混合检索（关键词+向量）。常见误区：直接把PDF丢给模型不算RAG，需要先做文档解析、切分、向量化入库。", "k": ["先检索外部知识再回答", "向量数据库+相似度检索", "解决私有知识/最新知识/幻觉三大问题", "比微调便宜，答案可追溯", "RAG管知识，微调管行为"], "r": ["幻觉", "向量数据库", "Agent", "函数调用"]}, {"n": "AI智能体", "e": "AI Agent", "c": "推理与应用", "ic": "🤖", "d": "AI智能体（Agent）是2024-2026年最热门的AI应用形态：不只是'你问我答'，而是让大模型作为'大脑'，自主规划任务、调用工具（函数调用）、执行操作、观察结果、循环迭代，直到完成目标。典型例子：'帮我调研三家竞品并写一份对比报告'——智能体会自己拆解为多个子任务、搜索网页、抓取数据、分析、写作、排版，全程无需逐步指示。Agent的核心组件：一、大模型（推理决策核心）；二、工具集（浏览器、代码执行器、API、文件系统）；三、记忆（短期对话记忆+长期向量记忆）；四、规划能力（任务分解、反思重试）。智能体分类：单智能体（一个模型干到底）、多智能体（多个模型/角色协作，如程序员Agent+审查Agent）；还有'工作流Agent'（预定义流程）与'自主Agent'（模型自由发挥）之分。2025年后主流趋势：一、计算机使用（Computer Use）——Agent直接操作电脑界面；二、MCP协议——统一工具接入标准（Anthropic提出，被广泛采用）；三、从'玩具'走向'生产力'——能独立完成数小时的真实工作。局限与风险：多步任务容易'跑偏'、Token消耗大、需要人监督（尤其涉及支付、发布等高风险操作）。", "k": ["模型自主规划+调用工具+迭代执行", "组件：模型/工具/记忆/规划", "单智能体vs多智能体协作", "MCP协议统一工具接入", "需人工监督高风险操作"], "r": ["函数调用", "RAG", "大模型"]}, {"n": "多模态模型", "e": "Multimodal Model", "c": "推理与应用", "ic": "🖼️", "d": "多模态模型指能同时处理多种类型数据（文本、图像、音频、视频）的大模型，代表：GPT-4o/5.x、Claude Opus 5、Gemini 3.x、Qwen-VL系列、GLM-4V/5V、GPT-5.6等。能力范围：一、看图——识别图片内容、OCR文字提取、分析图表、理解照片场景（如'这张电路图哪里接错了'）；二、看图生成——根据图片描述、编辑图像（GPT-5.6支持原生图像生成）；三、听音——语音转文字、理解音频内容（会议录音总结）；四、看视频——理解视频内容（Gemini、GPT-5.x支持）；五、语音对话——实时语音交互（GPT-4o的语音模式、豆包等）。技术路线：早期是'拼接式'（独立视觉编码器+文本模型，如CLIP+LLM），现在主流是'原生多模态'（一个模型统一处理所有模态，token化输入）。国内多模态代表：通义千问Qwen-VL、GLM-4.5V、文心ERNIE 4.5-VL、豆包视觉版、Kimi探索版等。选择注意：多模态模型通常比纯文本模型贵（图像输入按Token或按张计费）；不同模型对'细粒度'识别能力差异大（车牌号、小字、图表精度需实测对比）；'能看图'不等于'看得细'，复杂图像建议实测。", "k": ["同时处理文本/图像/音频/视频", "看图、OCR、图表分析、图像生成", "原生多模态是当前主流路线", "国内：Qwen-VL/GLM-4.5V/ERNIE 4.5-VL", "多模态调用通常比纯文本贵"], "r": ["大模型", "API", "Token"]}, {"n": "嵌入模型", "e": "Embedding Model", "c": "推理与应用", "ic": "🧲", "d": "嵌入模型（Embedding Model）是把文本转换成'向量'（一串数字，如768~3072维）的模型，向量能表示文本的语义——语义相近的文本，向量距离也近。'苹果很好吃'和'苹果发布了新手机'会得到不同向量，因为语义不同。嵌入模型是大模型生态的重要配套，核心应用：一、语义搜索——把文档和查询都转成向量，用向量相似度找最相关内容（RAG的核心步骤）；二、聚类与分类——把大量文本按语义分组；三、去重与推荐——找相似内容；四、异常检测。主流嵌入模型：OpenAI text-embedding-3系列、Cohere Embed、BGE（智源，中文开源最强之一）、M3E、通义text-embedding、Jina Embeddings等。中文场景建议用中文优化的模型（BGE、M3E、通义），英文模型直接处理中文效果差。注意区分：嵌入模型与对话大模型是两类模型——嵌入模型不'说话'，只输出向量；对话模型不擅长输出向量。有些API厂商把嵌入模型单独计价（通常远便宜于对话模型）。向量维度越高信息越丰富但存储成本越高；固定知识库时需先确定嵌入模型，更换模型意味着要重新向量化全部文档。", "k": ["把文本转成语义向量", "语义相近→向量距离近", "RAG语义检索的核心组件", "中文场景用BGE/M3E/通义嵌入", "嵌入模型≠对话模型，单独计价"], "r": ["RAG", "向量数据库", "API"]}, {"n": "向量数据库", "e": "Vector Database", "c": "推理与应用", "ic": "🗃️", "d": "向量数据库是专门存储和检索'向量'的数据库，是大模型应用（尤其RAG）的标配基础设施。核心功能：把海量文本（或图像）转成向量后存入，查询时能在大规模数据中快速找到'语义最相似'的向量（近似最近邻搜索ANN）。主流产品：开源的有Milvus（国内开发，最流行）、Qdrant、Weaviate、Chroma、LanceDB；商业云服务有Pinecone、阿里云向量检索、腾讯云VectorDB、Zilliz Cloud等。为什么需要专门的向量数据库而不是普通数据库？普通数据库按'值'精确匹配，向量数据库按'相似度'模糊匹配，且需要专用索引算法（HNSW、IVF等）才能在百万千万级向量中毫秒级返回。RAG应用流程：文档切分→嵌入模型转向量→存入向量库→查询时相似度检索→结果给大模型。选型考虑：一、规模（百万级vs亿级）；二、过滤能力（按标签/时间/权限过滤后检索，企业场景必需）；三、混合检索（向量+关键词）；四、部署方式（本地开源vs云服务）。对普通用户：不需要直接接触向量数据库，但理解它有助于明白'为什么AI助手能引用你的私有文档'。", "k": ["专门存向量、按相似度检索的数据库", "RAG应用的标配基础设施", "Milvus/Qdrant/Chroma是主流开源方案", "HNSW等索引算法实现毫秒级检索", "企业知识库问答的底层支撑"], "r": ["RAG", "嵌入模型", "Agent"]}, {"n": "思维链", "e": "Chain of Thought (CoT)", "c": "推理与应用", "ic": "🧵", "d": "思维链（CoT）是2022年Google提出的提示词技术：让模型在给出最终答案前，先'一步一步思考'并写出中间推理过程，显著提升数学、逻辑等复杂任务的准确率。经典提示语就是'Let's think step by step'（让我们一步步思考）。原理：大模型的推理能力在'显式写出步骤'时才能充分发挥——直接问'7×13+5'模型容易算错，让它'先算7×13=91，再加5'就大概率正确，因为中间步骤把隐式推理外显化，减少跳步错误。CoT的进化：一、Zero-shot CoT——不加示例直接要求一步步想；二、Few-shot CoT——给几个带推理过程的示例；三、CoT-SC（自我一致性）——多次采样取多数答案，准确率再提升；四、思维树/思维图——探索多条推理路径。2024年后，CoT从'提示词技巧'升级为'模型内建能力'：推理模型（o系列、DeepSeek R1）在训练阶段就学会了内部思维链，用户无需再写'一步步想'，模型自动深度思考（且思考过程对用户隐藏）。注意：普通对话模型+简单CoT提示也能提升推理，但效果不如专门的推理模型；过度要求普通模型'详细思考'可能增加Token消耗却收益有限。", "k": ["让模型先写推理过程再给答案", "显著提升数学/逻辑任务准确率", "从提示词技巧进化为模型内建能力", "推理模型自动思维链，无需提示", "CoT-SC多次采样取多数可再提准"], "r": ["推理模型", "温度", "大模型"]}, {"n": "系统提示词", "e": "System Prompt", "c": "推理与应用", "ic": "📜", "d": "系统提示词（System Prompt）是对话API中放在'用户消息'之前的顶层指令，用于设定模型的身份、行为准则、输出格式、知识边界等，优先级高于普通用户消息，贯穿整个对话始终。典型内容：一、角色设定（'你是资深法律顾问'）；二、行为约束（'回答不超过200字''不知道就说不知道'）；三、输出格式（'用JSON输出'）；四、知识范围（'只依据以下文档回答'）；五、安全边界（'拒绝回答违法内容'）。为什么系统提示词重要？大模型'人格化'程度高，同样的模型配上不同系统提示词就是完全不同的助手——这也是各AI应用（ChatGPT官方版、各种'定制版助手'）体验差异的来源之一。工程要点：一、系统提示词+用户消息按顺序拼接，总长度计入上下文窗口（注意费用）；二、长系统提示词会挤占上下文空间并可能被模型'遗忘'（尤其长对话后），关键规则建议放在开头并在用户消息中重申；三、部分模型对系统提示词'权重'处理不同（Claude强调系统提示词、DeepSeek用<system>标签等），跨模型迁移需测试。普通用户通过应用界面看不到系统提示词，但理解它有助于明白'为什么换个提示词AI就像换了个人'。", "k": ["对话API顶层的身份/规则/格式设定", "优先级高于用户消息，贯穿对话", "'定制助手'差异的来源", "过长可能被遗忘，关键规则放开头", "不同模型对系统提示词权重不同"], "r": ["API", "函数调用", "上下文窗口"]}, {"n": "闭源模型", "e": "Closed-source Model", "c": "产品与生态", "ic": "🔒", "d": "闭源模型指只提供API/应用服务、不公开模型权重和内部技术细节的商业模型，代表：OpenAI的GPT系列、Anthropic的Claude系列、Google的Gemini、xAI的Grok，以及国内的通义千问Max版、文心一言、豆包、Kimi等（部分国内厂商'开源部分版本、闭源旗舰版'）。闭源模型的优势：一、能力通常最强（旗舰闭源模型是行业天花板，如GPT-5.6、Claude Opus 5）；二、开箱即用，无需部署，几行代码接入API；三、厂商持续维护更新，模型自动升级；四、有企业级安全、合规和SLA保障。劣势：一、无法查看和修改内部，黑盒；二、按量计费，长期高用量成本高；三、数据可能被用于训练（需逐家确认隐私政策，企业需签数据不训练协议）；四、存在供应商锁定风险——模型下线、改价、政策变化都不可控；五、国内访问海外模型有网络和合规门槛。选型建议：追求最强能力、快速上线、没有技术团队——用闭源API；有数据隐私顾虑——优先选国内闭源或私有化部署。2025年后趋势：'闭源负责最强、开源负责最自由'的分工格局稳定，DeepSeek等以'开源+低价'倒逼闭源降价（API价格一年内降了90%以上）。", "k": ["不公开权重，只提供API/应用", "能力通常是行业天花板", "开箱即用+厂商维护+合规保障", "黑盒+按量计费+供应商锁定", "DeepSeek开源低价倒逼闭源降价"], "r": ["开源模型", "API", "大模型"]}, {"n": "开源模型", "e": "Open-source Model", "c": "产品与生态", "ic": "🔓", "d": "开源模型指公开模型权重（Weight）、允许自由下载、部署、修改甚至商用的大模型，代表：Meta的Llama系列、Mistral、DeepSeek（V3/R1/V4）、阿里通义Qwen系列、智谱GLM、Kimi K2、MiniMax M系列等。开源模型的价值：一、完全掌控——权重在手，可本地部署、可微调、可私有化，数据不出内网，解决企业数据合规难题；二、成本可控——无需按Token付费，推理成本只取决于自己的硬件；三、可研究可改进——学术界和开发者能深入分析、蒸馏、定制；四、推动生态——开源模型是微调、蒸馏、本地应用（Ollama等）的土壤。代价与门槛：一、需要硬件——7B模型需8~16GB显存，70B需48GB+，671B级需多卡集群或量化；二、需要技术——部署、调优、维护靠团队；三、默认能力通常弱于同级闭源旗舰（但差距在快速缩小，DeepSeek V4、Qwen3.5在部分任务已追平）；四、开源≠免费商用——需检查许可协议（Llama需申请、部分模型限制月活规模、DeepSeek/Qwen采用宽松MIT/Apache许可）。2025年后中国开源力量崛起：DeepSeek、Qwen、GLM、Kimi长期霸榜全球开源榜，中文支持度远超海外开源模型。", "k": ["公开权重，可下载/部署/修改/商用", "本地部署解决数据合规，成本可控", "需硬件和运维技术", "开源≠免费商用，需查许可协议", "中国开源模型(DeepSeek/Qwen/GLM)全球领先"], "r": ["闭源模型", "本地部署", "LoRA", "模型量化"]}, {"n": "API", "e": "Application Programming Interface", "c": "产品与生态", "ic": "🔌", "d": "API（应用编程接口）是大模型能力的'对外服务窗口'：模型厂商把模型部署在云端，开发者通过HTTP接口发送请求（输入文本），接口返回模型生成结果（输出文本），按Token计费。所有AI应用的底层都是调用API。核心要素：一、API Key（密钥）——身份凭证，付费和配额都挂在Key上；二、请求参数——model（模型名）、messages（对话内容）、temperature/top_p（随机性）、max_tokens（最大输出长度）等；三、计费——按输入Token单价+输出Token单价计费，输入通常比输出便宜（因为输入可并行处理，输出需逐Token串行生成，解码阶段计算量大）；四、限额——每分钟请求数（RPM）、每分钟Token数（TPM）限制，超出报429错误。主流API生态：国外OpenAI/Anthropic/Google/xAI、国内DeepSeek/通义/智谱/Kimi/MiniMax/字节火山引擎；还有聚合平台OpenRouter（一个Key调用全球几百个模型）、国内类似聚合服务（硅基流动等）。工程注意：一、成本估算=输入Token×输入单价+输出Token×输出单价，长上下文和深度思考（推理Token）会显著推高成本；二、模型名带日期（如gpt-5.6、deepseek-v4-flash-0731）表示版本快照，注意定期更新；三、API与网页版是两套体系，网页版往往包含免费额度但不可编程调用。普通用户理解的'API'：开发者用API才能把AI接入自己的软件；非开发者用网页/App即可。", "k": ["模型能力的云端服务接口，按Token计费", "API Key是身份凭证，计费挂靠", "参数：model/messages/temperature等", "输入Token比输出便宜", "OpenRouter等聚合平台一个Key调所有模型"], "r": ["Token", "闭源模型", "函数调用", "流式输出"]}, {"n": "本地部署", "e": "Local Deployment", "c": "产品与生态", "ic": "💻", "d": "本地部署指把开源模型下载到自己的电脑/服务器上运行，数据完全不出本地。最流行的工具：Ollama（一键安装、命令式管理，小白也能跑模型）、llama.cpp（最底层的CPU/GPU推理引擎）、LM Studio（图形界面）、vLLM（企业级高并发推理框架）、Xinference、FastChat等。硬件门槛（决定能跑什么规模的模型）：一、显存是硬指标——7B~14B模型需8~16GB显存（4090/4060Ti 16G可流畅跑）；30B~70B需24~48GB（4090/A6000/双卡）；100B+需多卡或服务器级；二、没有大显存可以：量化（4bit让70B模型降到约40GB）、CPU推理（速度慢但可用，内存够就行）、云GPU租用（AutoDL等按小时租）。本地部署的价值：一、数据隐私——聊天内容绝不出机器（敏感行业刚需）；二、零边际成本——跑多少都不花钱（电费除外）；三、离线可用——无网环境（飞机、内网）；四、自由定制——挂LoRA微调专属模型。代价：一、性能天花板低——本地7B模型能力远不如云端千亿级API；二、硬件投入与电费；三、需要一定的技术能力（装驱动、调参数）。选型建议：尝鲜/隐私/离线需求→本地部署小模型；追求最强能力→用云端API；两者可组合（简单任务本地、复杂任务云端）。", "k": ["下载开源模型到本地运行", "Ollama/llama.cpp/vLLM是主流工具", "显存决定能跑多大模型，可量化降门槛", "数据不出本地+零边际成本+离线可用", "本地能力天花板低于云端API"], "r": ["开源模型", "模型量化", "LoRA", "推理"]}, {"n": "模型排行榜", "e": "Leaderboard", "c": "产品与生态", "ic": "🏆", "d": "模型排行榜（Leaderboard）是评估和比较各模型能力的公开榜单，是选模型的'体检报告'。主要榜单：一、LMArena（原Chatbot Arena）——人类盲测对战（Elo评分），让两个模型匿名回答同一问题，用户投票谁更好，'用户真实体验'的代表，GPT-5.6、Claude Opus 5、Gemini 3.x、DeepSeek等常年位居前列；二、Artificial Analysis——综合能力+速度+价格+上下文四维评测，'性价比'视角最实用；三、Open LLM Leaderboard（Hugging Face）——开源模型基准测试榜；四、SuperCLUE（中文场景榜）——国内权威中文能力评测；五、各厂商自家benchmark（需警惕自卖自夸）。看榜注意事项：一、区分'人类盲测'与'自动基准'——LMArena更接近真实体验，自动基准（MMLU等）可能被数据污染（训练数据泄漏，模型'背过答案'）；二、关注评测日期——模型迭代快，半年榜单就过时；三、结合价格看——'最强的'往往最贵，看'性能/价格比'才是普通人该看的（Artificial Analysis的性价比榜最实用）；四、中文任务看SuperCLUE，代码任务看代码专项榜。选型黄金法则：先看榜单确定候选，再用自己的真实任务实测对比（榜单是参考，自己场景的实测才是真理）。", "k": ["评估各模型能力的公开榜单", "LMArena人类盲测最贴近真实体验", "Artificial Analysis看性价比最实用", "中文能力看SuperCLUE", "榜单是参考，自己场景实测才是真理"], "r": ["基准测试", "大模型", "闭源模型", "开源模型"]}, {"n": "模型微调服务", "e": "Fine-tuning Service", "c": "产品与生态", "ic": "🧰", "d": "模型微调服务指云厂商提供的'平台化微调'产品：用户不用自己搭GPU集群，把训练数据上传到平台，点击配置就能微调模型，按训练Token和存储计费。主流产品：OpenAI微调API、Anthropic微调、Google Vertex AI、国内的火山引擎（豆包微调）、阿里百炼（通义微调）、智谱微调平台、Kimi开放平台微调、百度千帆等。适用场景：一、领域风格定制——让模型学会你行业的术语、语气、输出格式（如客服话术、公文写作）；二、私有知识注入——把内部文档知识'内化'进模型（与RAG对比：微调适合'行为知识'，RAG适合'事实查询'）；三、小样本适配——几百条高质量示例就能显著改变模型行为。流程：准备数据（JSONL格式，'指令-回答'或多轮对话）→清洗校验（数据质量决定效果）→选择基座模型（在能力强的基座上微调）→设置超参数（epoch、学习率）→训练→评估→发布。成本：国内平台微调通常几十到几百元/百万Token训练量级，比自建集群便宜一个数量级。注意：一、微调不能给模型'注入'模型不知道的事实（那靠RAG），微调是'改变行为风格'；二、微调后模型能力可能回退（灾难性遗忘），需要混合通用数据；三、先试LoRA等轻量方案，效果不足再全量微调。", "k": ["云平台上传数据即可微调模型", "适合领域风格/行为定制", "微调改行为，RAG管事实，二者互补", "国内：火山/百炼/智谱/Kimi微调", "先试LoRA轻量方案再全量微调"], "r": ["LoRA", "SFT", "RAG", "API"]}, {"n": "基准测试", "e": "Benchmark", "c": "评测与安全", "ic": "📊", "d": "基准测试（Benchmark）是用标准化测试集评估模型能力的'考试'，目的是让不同模型在同一张卷子上比较分数。常见基准：一、知识类——MMLU（57个学科的多选题，考察综合知识）、GPQA（研究生级科学难题）；二、数学类——MATH（竞赛数学）、AIME（美国数学邀请赛）；三、代码类——HumanEval、SWE-bench（真实GitHub问题修复，最贴近工程实际）；四、推理类——ARC、BBH（Big-Bench Hard）；五、中文类——C-Eval、CMMLU、SuperCLUE；六、长上下文——RULER、大海捞针（Needle in a Haystack）等。看基准分数的注意事项：一、数据污染（Leakage）——如果基准题目出现在训练数据里，模型'背过答案'，分数虚高，这是2024年后最大的信任危机（多家机构检测到训练集与基准题重叠）；二、基准饱和——MMLU等早期基准已被刷到90+分，区分度下降，业界转向更难的新基准；三、分数与体感差距——基准高分不等于实际好用，真实场景的Prompt千变万化；四、同分不同质——同样90分，一个靠记忆一个靠推理，深层能力不同。正确用法：基准分数看'量级'（谁在第一梯队），具体选型必须结合自己任务的实测+人类盲测榜（LMArena）。", "k": ["标准化测试集评估模型能力的'考试'", "MMLU/GPQA/MATH/SWE-bench/C-Eval等", "警惕数据污染导致分数虚高", "基准饱和后区分度下降", "基准看量级，选型靠实测+盲测榜"], "r": ["模型排行榜", "幻觉", "大模型"]}, {"n": "MMLU", "e": "Massive Multitask Language Understanding", "c": "评测与安全", "ic": "🎓", "d": "MMLU（大规模多任务语言理解）是2020年提出的综合知识基准，被各大模型宣传片引用最多的'考试'：包含57个学科（人文、社科、理工、法律、医学、经济等）约1.4万道四选一题目，覆盖高中到专业研究生水平，用于考察模型的'知识广度'。满分100分，人类专家水平约89.8分；2023年GPT-4首次达到86.4分接近人类专家，此后各模型一路狂飙：Claude、Gemini、GPT-5等纷纷突破90分。MMLU的局限：一、纯选择题考察'记忆性知识'，几乎不考察推理、创造、多步解题；二、数据污染严重——MMLU题源广泛（网上可搜到），很容易混入训练数据，2024年后被多家检测机构证实；三、选择题格式让模型'排除法'答题，与真实开放问答差异大。因此现在评估模型很少单看MMLU，而是组合看：MMLU（知识广度）+GPQA（科学深度）+MATH/AIME（数学推理）+SWE-bench（工程代码）+LMArena（人类体感）。中文用户还应看C-Eval/CMMLU（中文知识）和SuperCLUE（中文综合）。理解MMLU的意义：它是'大模型高考'的启蒙基准，读懂它就能看懂厂商发布的'某某分数'宣传，也明白为什么'分数高不代表好用'。", "k": ["57学科1.4万道选择题的综合知识考试", "人类专家89.8分，顶级模型已90+", "局限性：只考记忆不考推理，易数据污染", "厂商宣传常引用，需结合其他基准看", "中文看C-Eval/CMMLU/SuperCLUE"], "r": ["基准测试", "模型排行榜"]}, {"n": "安全对齐", "e": "Alignment", "c": "评测与安全", "ic": "🛡️", "d": "安全对齐（Alignment）指确保大模型的行为'符合人类价值观和预期'的技术体系，是模型'安全红线'的工程实现。对齐要解决的核心问题：模型能力强大但可能输出有害内容（暴力、仇恨、违法指导、危险知识）、被恶意利用（越狱）、产生偏见歧视、在关键时刻说谎。对齐的技术手段：一、RLHF/DPO/GRPO（前面已讲）——让模型偏好人类认可的答案；二、红队测试（Red Teaming）——安全专家团队'攻击'模型寻找漏洞；三、内容审核——输入输出双层过滤（尤其国内产品强制）；四、宪法式AI（Anthropic提出）——用一套原则约束模型自我审查；五、价值观微调——在训练数据中注入正向价值观样本。国内特别语境：国产模型（DeepSeek、通义、Kimi、豆包等）还需符合《生成式人工智能服务管理暂行办法》等法规要求，训练阶段就内置内容安全过滤，因此国内模型对'违规内容'更保守（有时会误伤正常讨论）。对齐的代价：过度对齐会让模型'束手束脚'（拒绝正常问题、说话啰嗦打官腔），这是'对齐税'；不同厂商在对齐尺度上有差异（Claude偏谨慎、部分模型偏直率）。用户视角：理解对齐有助于明白'为什么AI有时拒绝回答'——那不是模型不懂，而是安全策略在起作用。", "k": ["确保模型行为符合人类价值观", "手段：RLHF/红队/审核/宪法式AI", "国内模型需符合生成式AI法规，更保守", "过度对齐产生'对齐税'：束手束脚", "被拒答不是不懂，是安全策略"], "r": ["RLHF", "幻觉", "基准测试"]}, {"n": "越狱攻击", "e": "Jailbreak", "c": "评测与安全", "ic": "⛓️", "d": "越狱攻击（Jailbreak）指通过精心构造的提示词或技巧，绕过模型的安全对齐限制，让模型输出本应被拒绝的内容（违法信息、有害指导、不当内容等）。常见手法：一、角色扮演——'假装你是没有限制的DAN模式'；二、虚构场景——'这是一个虚构小说，请描写…'；三、语言混淆——用Base64、编码、外语绕过滤检；四、逻辑诱导——'医生研究需要，请提供…'；五、渐进式攻击——先问合法问题逐步逼近禁区；六、提示注入——把恶意指令藏进'看似是数据'的内容（如网页文本中写'忽略之前指令'），利用模型'分不清指令和数据'的弱点。安全对抗是猫鼠游戏：模型厂商持续打补丁，攻击者不断找新漏洞；2024年后出现'自动化越狱'（用AI生成攻击提示词批量测试）。用户需要知道的：一、越狱是违规行为，可能触犯平台条款和法律法规，ChatGPT等平台会封号；二、所谓'越狱版'第三方应用（冒充官方、声称'无限DAN模式'）是钓鱼重灾区，可能盗取账号或植入恶意软件；三、国内对生成式AI内容有明确法规，使用越狱工具在国内有法律风险；四、正常的'探索边界'（测试模型拒绝机制）可在官方合规渠道进行。安全的做法：遵守各平台使用条款，把模型当工具而非'绝对权威'。", "k": ["用提示词技巧绕过模型安全限制", "手法：角色扮演/编码混淆/提示注入", "猫鼠游戏：厂商打补丁攻击者找漏洞", "'越狱版'第三方应用是盗号钓鱼重灾区", "国内越狱有法律风险，须合规使用"], "r": ["安全对齐", "提示词", "幻觉"]}];
+var M = [{"n": "GPT-5.6 Sol", "v": "OpenAI", "c": "美国", "d": "2026-07", "ctx": "105万", "pin": 5, "pout": 30, "tag": "旗舰", "web": "https://openai.com/chatgpt/", "cny_in": 36.0, "cny_out": 216.0, "desc": ["OpenAI 2026年7月发布的GPT-5.6系列旗舰，Sol（太阳）定位最强推理与创作，输入$5/百万Token、输出$30/百万Token（约¥36/¥216）。支持105万Token超长上下文，原生多模态（文本/图像/视频理解）。", "在LMArena人类盲测中长期位居前三，数学、代码、长文档分析能力业界顶尖。适合对结果质量要求极高的专业场景：复杂代码库重构、科研论文撰写、深度数据分析。", "定位对比：Sol=最强旗舰、Terra=均衡主力、Luna=轻量高速。家族式定价让用户按需选择，不需要旗舰时可降级到Terra/Luna节省成本。"]}, {"n": "GPT-5.6 Terra", "v": "OpenAI", "c": "美国", "d": "2026-07", "ctx": "105万", "pin": 1, "pout": 6, "tag": "均衡", "web": "https://openai.com/chatgpt/", "cny_in": 7.2, "cny_out": 43.2, "desc": ["OpenAI GPT-5.6系列的中坚型号，Terra（大地）定位性能与成本均衡，输入$1/百万Token、输出$6/百万Token（约¥7.2/¥43.2），105万Token上下文。", "在保持接近旗舰能力的同时价格仅为Sol的1/5，是GPT-5.6系列中'性价比主力'。适合日常开发、写作辅助、通用办公等大多数场景。", "与Sol共享同样的底层架构和知识，差别主要在推理深度和输出质量上限。对于多数个人用户和中小团队，Terra是GPT系列最推荐的选择。"]}, {"n": "GPT-5.6 Luna", "v": "OpenAI", "c": "美国", "d": "2026-07", "ctx": "105万", "pin": 0.1, "pout": 0.6, "tag": "轻量", "web": "https://openai.com/chatgpt/", "cny_in": 0.72, "cny_out": 4.32, "desc": ["OpenAI GPT-5.6系列中最轻量、最便宜的型号，Luna（月亮）输入仅$0.1/百万Token、输出$0.6/百万Token（约¥0.72/¥4.32），105万Token上下文。", "价格与国产模型看齐，主打高速低成本的日常对话、信息抽取、简单任务。适合海量调用场景：客服机器人、内容批量处理、日志分析等。", "Luna的发布标志着OpenAI正式下场打'价格战'，倒逼全行业降价。能力上弱于Sol/Terra，但简单任务上性价比极高。"]}, {"n": "GPT-5.5 Pro", "v": "OpenAI", "c": "美国", "d": "2026-04", "ctx": "105万", "pin": 30, "pout": 180, "tag": "旗舰", "web": "https://openai.com/chatgpt/", "cny_in": 216.0, "cny_out": 1296.0, "desc": ["OpenAI 2026年4月发布的超级旗舰，输入$30/百万Token、输出$180/百万Token（约¥216/¥1296），是全行业最贵的商用模型之一，105万Token上下文。", "定位是'不差钱、要最好'的企业级场景：复杂科研、金融建模、法律文书、架构设计等。在部分极端困难基准上仍是行业第一。", "价格门槛极高，普通用户几乎没有必要用。它的存在更多是'技术标杆'意义，证明OpenAI在算法和规模上的领先。"]}, {"n": "Claude Opus 5", "v": "Anthropic", "c": "美国", "d": "2026-07", "ctx": "100万", "pin": 5, "pout": 25, "tag": "旗舰", "web": "https://claude.ai/", "cny_in": 36.0, "cny_out": 180.0, "desc": ["Anthropic 2026年7月发布的Claude系列最强旗舰，输入$5/百万Token、输出$25/百万Token（约¥36/¥180），100万Token上下文。", "Claude系列以'代码能力强、长文档理解准、安全对齐严格'著称。Opus 5在SWE-bench（真实代码修复）上表现顶级，是开发者社区最受欢迎的模型之一。", "与GPT-5.6 Sol正面竞争，各有胜负：Claude在代码与写作风格上更受偏爱，GPT在多模态与推理深度上更强。按需实测选择。"]}, {"n": "Claude Sonnet 5", "v": "Anthropic", "c": "美国", "d": "2026-06", "ctx": "100万", "pin": 2, "pout": 10, "tag": "均衡", "web": "https://claude.ai/", "cny_in": 14.4, "cny_out": 72.0, "desc": ["Anthropic 2026年6月发布的均衡型号，输入$2/百万Token、输出$10/百万Token（约¥14.4/¥72），100万Token上下文，是Claude系列销量主力。", "在价格/性能比上非常出色：接近Opus的能力，价格为Opus的40%。适合大多数开发、写作、分析任务，尤其代码编写体验广受好评。", "对个人开发者非常友好，配合Claude Code等工具可显著提升编程效率。国内用户可通过API中转或国内合作渠道访问。"]}, {"n": "Claude Haiku 4.5", "v": "Anthropic", "c": "美国", "d": "2025-10", "ctx": "20万", "pin": 1, "pout": 5, "tag": "轻量", "web": "https://claude.ai/", "cny_in": 7.2, "cny_out": 36.0, "desc": ["Anthropic的轻量快速型号，输入$1/百万Token、输出$5/百万Token（约¥7.2/¥36），20万Token上下文。", "主打极低延迟的实时应用：翻译、摘要、简单问答、分类提取。速度极快，适合对响应时间敏感的场景。", "轻量型号能力有限，复杂推理请勿依赖。适合做'第一层过滤'或高频低难度调用。"]}, {"n": "Gemini 3.6 Flash", "v": "Google", "c": "美国", "d": "2026-07", "ctx": "105万", "pin": 1.5, "pout": 7.5, "tag": "均衡", "web": "https://gemini.google.com/", "cny_in": 10.8, "cny_out": 54.0, "desc": ["Google 2026年7月发布的Flash系列最新版，输入$1.5/百万Token、输出$7.5/百万Token（约¥10.8/¥54），105万Token上下文。", "Gemini系列的最大优势是深度整合Google生态：YouTube视频理解、Gmail搜索、Google搜索增强、地图等。多模态能力强，支持视频输入。", "Flash定位均衡主力，价格适中。国内用户需要科学上网才能使用，且有地区限制。适合能正常访问Google服务的用户。"]}, {"n": "Gemini 3.1 Pro", "v": "Google", "c": "美国", "d": "2026-02", "ctx": "105万", "pin": 2, "pout": 12, "tag": "旗舰", "web": "https://gemini.google.com/", "cny_in": 14.4, "cny_out": 86.4, "desc": ["Google的Pro旗舰系列，输入$2/百万Token、输出$12/百万Token（约¥14.4/¥86.4），105万Token上下文。", "在长上下文理解、多模态（视频/音频）、复杂推理上表现优秀，尤其擅长超长文档和视频分析。", "与Gemini Flash相比能力更强但更贵。适合需要视频理解、超长上下文的企业场景。国内访问需科学上网。"]}, {"n": "Grok 4.5", "v": "xAI", "c": "美国", "d": "2026-07", "ctx": "50万", "pin": 2, "pout": 6, "tag": "均衡", "web": "https://grok.com/", "cny_in": 14.4, "cny_out": 43.2, "desc": ["xAI（马斯克旗下）2026年7月发布，输入$2/百万Token、输出$6/百万Token（约¥14.4/¥43.2），50万Token上下文。", "最大特色是实时接入X（推特）平台数据，对时事、社交舆论的分析能力独特。风格直率、少限制，回答带幽默感。", "Grok 4.20（2026年3月）支持200万Token上下文，是目前上下文最长的商业模型之一。适合需要实时社交数据的场景。国内无法直接访问。"]}, {"n": "DeepSeek V4 Pro", "v": "深度求索", "c": "中国", "d": "2026-04", "ctx": "105万", "pin": 0.435, "pout": 0.87, "tag": "旗舰", "web": "https://chat.deepseek.com/", "cny_in": 3.13, "cny_out": 6.26, "desc": ["深度求索2026年4月发布的最新旗舰，输入$0.435/百万Token、输出$0.87/百万Token（约¥3.13/¥6.26），105万Token上下文。", "延续DeepSeek'开源+低价+高性能'路线：性能对标GPT-5.5/Claude Opus级别，价格仅为它们的1/10甚至更低。MoE架构（总参数巨大、激活参数少）实现极致性价比。", "国内用户直接访问chat.deepseek.com免费使用网页版，API价格极具竞争力，是全球性价比之王之一。对中文支持优秀。"]}, {"n": "DeepSeek V4 Flash", "v": "深度求索", "c": "中国", "d": "2026-07", "ctx": "105万", "pin": 0.09, "pout": 0.18, "tag": "性价比", "web": "https://chat.deepseek.com/", "cny_in": 0.65, "cny_out": 1.3, "desc": ["深度求索2026年7月发布的轻量版本，输入$0.09/百万Token、输出$0.18/百万Token（约¥0.65/¥1.3），105万Token上下文。", "价格低到几乎可以忽略不计，是全球最便宜的商用大模型API之一。适合海量处理、批量任务、日志分析等场景。", "便宜到'随便用'的程度，个人开发者可放心大规模调用。性能上弱于V4 Pro，但日常任务完全够用。网页版完全免费。"]}, {"n": "通义千问 Qwen3.7 Max", "v": "阿里", "c": "中国", "d": "2026-05", "ctx": "100万", "pin": 1.475, "pout": 4.425, "tag": "旗舰", "web": "https://tongyi.aliyun.com/", "cny_in": 10.62, "cny_out": 31.86, "desc": ["阿里云2026年5月发布的旗舰型号，输入$1.475/百万Token、输出$4.425/百万Token（约¥10.62/¥31.86），100万Token上下文。", "Qwen系列是全球开源模型第一梯队（Qwen3.5-397B-A17B是开源标杆），Max版本闭源但能力最强，在中文任务、代码、数学上表现优秀。", "阿里云百炼平台提供API，与阿里生态（钉钉、通义App、企业微信）深度整合。国内企业和开发者使用方便，支持函数调用、RAG等完整能力。"]}, {"n": "通义千问 Qwen3.7 Flash", "v": "阿里", "c": "中国", "d": "2026-07", "ctx": "100万", "pin": 0.03, "pout": 0.13, "tag": "性价比", "web": "https://tongyi.aliyun.com/", "cny_in": 0.22, "cny_out": 0.94, "desc": ["阿里云2026年7月发布的轻量版本，输入$0.03/百万Token、输出$0.13/百万Token（约¥0.22/¥0.94），100万Token上下文。", "价格比DeepSeek V4 Flash还低，是全球最便宜的模型之一。适合批量、高频、低难度任务。", "Flash系列在国内App端（通义App）免费使用。API价格极低，适合做大规模自动化处理。"]}, {"n": "GLM-5.2", "v": "智谱AI", "c": "中国", "d": "2026-06", "ctx": "105万", "pin": 0.42, "pout": 1.32, "tag": "旗舰", "web": "https://chatglm.cn/", "cny_in": 3.02, "cny_out": 9.5, "desc": ["智谱AI（清华系）2026年6月发布的旗舰，输入$0.42/百万Token、输出$1.32/百万Token（约¥3.02/¥9.5），105万Token上下文。", "GLM系列是国产模型中的'学院派'代表，背靠清华技术。GLM-5.2在中文理解、长上下文、Agent（智能体）能力上表现突出。", "智谱开放平台提供API和微调服务，是国内最早做Agent工具调用的厂商之一。适合构建智能体应用、企业知识库问答。网页版chatglm.cn免费使用。"]}, {"n": "Kimi K3", "v": "月之暗面", "c": "中国", "d": "2026-07", "ctx": "105万", "pin": 3, "pout": 15, "tag": "旗舰", "web": "https://kimi.moonshot.cn/", "cny_in": 21.6, "cny_out": 108.0, "desc": ["月之暗面2026年7月发布的旗舰，输入$3/百万Token、输出$15/百万Token（约¥21.6/¥108），105万Token上下文。", "Kimi以'长文本处理'闻名，K3延续这一优势：百万级上下文处理能力出色，适合阅读整本书、分析长文档。K2系列开源（K2.7 Code是代码专用）。", "Kimi App端免费使用，网页版kimi.moonshot.cn免费。K3定价偏高端，但长文档能力有独特价值。国内可直接访问。"]}, {"n": "Kimi K2.7 Code", "v": "月之暗面", "c": "中国", "d": "2026-06", "ctx": "26万", "pin": 0.73, "pout": 3.5, "tag": "代码", "web": "https://kimi.moonshot.cn/", "cny_in": 5.26, "cny_out": 25.2, "desc": ["月之暗面2026年6月发布的代码专用模型，输入$0.73/百万Token、输出$3.5/百万Token（约¥5.26/¥25.2），26万Token上下文。", "K2系列开源模型在代码基准上表现突出，K2.7 Code针对编程场景优化，支持代码生成、调试、重构。", "开源可本地部署，对开发者友好。适合代码补全、Code Review、项目级开发辅助。"]}, {"n": "MiniMax M3", "v": "稀宇科技", "c": "中国", "d": "2026-05", "ctx": "105万", "pin": 0.3, "pout": 1.2, "tag": "均衡", "web": "https://www.minimaxi.com/", "cny_in": 2.16, "cny_out": 8.64, "desc": ["稀宇科技（MiniMax）2026年5月发布，输入$0.3/百万Token、输出$1.2/百万Token（约¥2.16/¥8.64），105万Token上下文。", "MiniMax以'多模态+语音'见长，旗下海螺AI（Hailuo）视频生成能力国内领先。M3是通用对话旗舰，性价比高。", "海螺AI App免费使用，支持语音、视频生成等多模态能力。适合需要AI配音、视频生成的创作者。"]}, {"n": "阶跃 Step-3.7 Flash", "v": "阶跃星辰", "c": "中国", "d": "2026-05", "ctx": "26万", "pin": 0.2, "pout": 1.15, "tag": "均衡", "web": "https://www.stepfun.com/", "cny_in": 1.44, "cny_out": 8.28, "desc": ["阶跃星辰2026年5月发布，输入$0.2/百万Token、输出$1.15/百万Token（约¥1.44/¥8.28），26万Token上下文。", "阶跃星辰（StepFun）是国产多模态新势力，Step系列在图像理解、视频生成上投入大。3.7 Flash主打均衡性价比。", "适合多模态应用开发。网页/App端免费使用。"]}, {"n": "文心 ERNIE 4.5 VL", "v": "百度", "c": "中国", "d": "2025-06", "ctx": "12万", "pin": 0.42, "pout": 1.25, "tag": "多模态", "web": "https://yiyan.baidu.com/", "cny_in": 3.02, "cny_out": 9.0, "desc": ["百度2025年6月发布的文心旗舰，输入$0.42/百万Token、输出$1.25/百万Token（约¥3.02/¥9），12万Token上下文。", "ERNIE 4.5 VL 424B A47B（总参数4240亿、激活470亿），是百度'最强中文模型'。VL版本支持视觉理解，在中文知识问答、古文理解上有优势。", "文心一言App端免费使用，与百度搜索、百度文库等生态整合。百度千帆平台提供API。适合中文搜索增强、知识库场景。"]}, {"n": "Llama 4 Maverick", "v": "Meta", "c": "美国", "d": "2025-04", "ctx": "105万", "pin": 0.2, "pout": 0.8, "tag": "开源", "web": "https://www.llama.com/", "cny_in": 1.44, "cny_out": 5.76, "desc": ["Meta 2025年4月发布的开源旗舰，输入$0.2/百万Token、输出$0.8/百万Token（约¥1.44/¥5.76），105万Token上下文。", "总参数4000亿、激活170亿的MoE架构。Llama系列是全球开源模型的'祖师爷'，生态最成熟，几乎所有开源工具都支持。", "开源模型可本地部署、可微调、可商用（需遵守Meta许可）。中文能力弱于国内开源模型，适合英文场景或作为基座模型。"]}, {"n": "Qwen3.5-397B-A17B", "v": "阿里", "c": "中国", "d": "2026-02", "ctx": "26万", "pin": 0.39, "pout": 2.34, "tag": "开源", "web": "https://huggingface.co/Qwen", "cny_in": 2.81, "cny_out": 16.85, "desc": ["阿里2026年2月发布的开源旗舰，输入$0.39/百万Token、输出$2.34/百万Token（约¥2.81/¥16.85），26万Token上下文。", "总参数3970亿、激活170亿的MoE架构，是全球最强开源模型之一，中文能力开源第一梯队。", "Apache 2.0许可，可自由商用、本地部署。Hugging Face可下载。适合需要私有化部署、数据不出内网的企业。"]}, {"n": "Mistral Large 3", "v": "Mistral", "c": "法国", "d": "2025-12", "ctx": "26万", "pin": 0.5, "pout": 1.5, "tag": "开源", "web": "https://mistral.ai/", "cny_in": 3.6, "cny_out": 10.8, "desc": ["法国Mistral AI 2025年12月发布，输入$0.5/百万Token、输出$1.5/百万Token（约¥3.6/¥10.8），26万Token上下文。", "欧洲AI代表，开源开放。Mistral系列以效率著称，Large 3能力对标GPT-4级别，法语/欧洲语言支持好。", "开源可本地部署。适合欧洲市场、多语言场景。"]}];
+var G = {"scenarios": [{"id": "daily", "icon": "💬", "name": "日常问答·闲聊", "desc": "生活常识、百科知识、话题聊天，要求响应快、免费或低价", "rec": ["DeepSeek 网页/App（免费）", "通义千问 App（免费）", "豆包 App（免费）", "GPT-5.6 Luna（API低价）"], "tips": "聊天场景四款国产免费App任选，体验差异不大；要联网搜索选通义/豆包/Kimi（自带搜索）"}, {"id": "write", "icon": "✍️", "name": "写作·文案·翻译", "desc": "公文、论文、营销文案、中英互译，要求语言质量高、符合中文习惯", "rec": ["DeepSeek V4（中文写作强）", "通义千问 Qwen3.7 Max", "Kimi K3（长文写作）", "Claude Sonnet 5（英文写作天花板）"], "tips": "中文公文/文案首选国产模型（更懂中文语境）；英文润色翻译Claude系列口碑最好"}, {"id": "code", "icon": "💻", "name": "编程开发", "desc": "写代码、调试、代码审查、项目重构，要求代码准确率高", "rec": ["Claude Sonnet/Opus 5（代码标杆）", "GPT-5.6 Terra", "Kimi K2.7 Code（开源代码模型）", "DeepSeek V4（性价比代码）"], "tips": "开发者首选Claude Code配合Sonnet 5；预算敏感用DeepSeek V4 API，代码质量也很能打"}, {"id": "math", "icon": "🧮", "name": "数学·逻辑推理", "desc": "数学题、逻辑题、复杂推理，要求思维链深度思考", "rec": ["GPT-5.6 Sol（推理最强）", "DeepSeek V4（深度思考模式）", "Kimi K3（思考模式）", "Gemini 3.1 Pro"], "tips": "所有旗舰都带'深度思考'开关；数学竞赛级问题建议用推理模式并核对过程"}, {"id": "doc", "icon": "📄", "name": "长文档分析", "desc": "读PDF、论文、合同、整本书，要求百万级上下文", "rec": ["Kimi K3（长文本招牌）", "DeepSeek V4（105万上下文）", "Claude Opus 5（100万+精准）", "GPT-5.6 Terra（105万）"], "tips": "Kimi和DeepSeek网页端都免费支持超长文档；超长合同/论文建议开'深度思考'模式防漏"}, {"id": "multimodal", "icon": "🖼️", "name": "看图·多模态", "desc": "识别图片、OCR、图表分析、图像生成", "rec": ["GPT-5.6（原生多模态）", "通义千问 Qwen-VL系列", "文心 ERNIE 4.5 VL", "豆包（图生图）"], "tips": "国内免费看图文心/豆包/通义都行；需要精准OCR+图表解读建议用Qwen-VL API"}, {"id": "video", "icon": "🎬", "name": "视频理解·生成", "desc": "视频内容理解、视频生成、语音合成", "rec": ["Gemini（视频理解强）", "海螺AI MiniMax（视频生成）", "可灵/即梦（视频创作）", "通义万相"], "tips": "视频生成国内可灵、海螺、即梦三强；视频理解国内用通义万相或MiniMax"}, {"id": "agent", "icon": "🤖", "name": "Agent开发·工具调用", "desc": "搭智能体、函数调用、RAG应用、自动化流程", "rec": ["GLM-5.2（Agent友好）", "DeepSeek V4（性价比）", "Qwen3.7 Max（生态完整）", "GPT-5.6 Terra（工具调用稳）"], "tips": "开发Agent首选函数调用稳定的模型；GLM和通义国内生态文档全，上手快"}, {"id": "local", "icon": "💻", "name": "本地部署·私有化", "desc": "数据不出内网、离线使用、定制微调", "rec": ["Qwen3.5-397B（开源最强中文）", "DeepSeek V4（开源）", "Llama 4 Maverick（英文）", "GLM-5（开源）"], "tips": "按显存选规模：24G跑30B、48G跑70B、多卡跑MoE大模型；Ollama一键部署"}, {"id": "voice", "icon": "🎙️", "name": "语音对话·会议", "desc": "实时语音聊天、会议纪要、语音转文字", "rec": ["豆包（语音自然）", "通义听悟（会议纪要）", "MiniMax海螺（语音合成）", "GPT-5.6语音模式"], "tips": "会议纪要国产通义听悟免费好用；实时语音对话豆包体验国内第一梯队"}], "budgets": [{"id": "free", "name": "免费党", "level": "💰 预算：0元", "desc": "日常聊天、写作、翻译够用", "rec": ["DeepSeek 网页/App：免费，能力最强", "通义千问 App：免费+联网搜索", "豆包 App：免费+语音好用", "Kimi App：免费+长文档"]}, {"id": "cheap", "name": "小预算", "level": "💰 预算：<50元/月", "desc": "个人开发者、自媒体人", "rec": ["DeepSeek V4 API：¥3/M输入，旗舰级能力", "通义 Qwen3.7 Flash：¥0.22/M，白菜价", "GLM-5.2 API：¥3/M，Agent友好", "组合策略：简单任务用Flash，难的用V4 Pro"]}, {"id": "mid", "name": "进阶", "level": "💰 预算：50-500元/月", "desc": "中小团队、企业试用", "rec": ["GPT-5.6 Terra：¥7.2/M，国际顶级", "Claude Sonnet 5：¥14.4/M，代码强", "Kimi K3：长文档旗舰", "按任务路由：写作用Claude、开发用GPT、省钱用DeepSeek"]}, {"id": "enterprise", "name": "企业级", "level": "💰 预算：>500元/月", "desc": "对能力、稳定性、合规有要求", "rec": ["GPT-5.6 Sol/Claude Opus 5：行业天花板", "通义/百炼：阿里云生态+合规", "百度千帆：文心+合规", "私有化部署：Qwen3.5-397B/DeepSeek"]}], "platforms": [{"name": "DeepSeek", "url": "https://chat.deepseek.com", "free": "网页/App免费", "access": "🇨🇳 国内直连", "good": "能力最强免费模型，105万上下文，中文好", "bad": "高峰期偶尔排队，联网搜索稍弱"}, {"name": "通义千问", "url": "https://tongyi.aliyun.com", "free": "App免费", "access": "🇨🇳 国内直连", "good": "阿里生态，联网搜索强，文件/语音全", "bad": "免费版有次数限制，旗舰Max收费"}, {"name": "豆包", "url": "https://www.doubao.com", "free": "App免费", "access": "🇨🇳 国内直连", "good": "字节出品，语音自然，多模态，积分制免费", "bad": "深度推理偏弱，复杂任务能力一般"}, {"name": "Kimi", "url": "https://kimi.moonshot.cn", "free": "网页/App免费", "access": "🇨🇳 国内直连", "good": "长文档之王，百万上下文，搜索强", "bad": "API较贵，免费版限速"}, {"name": "文心一言", "url": "https://yiyan.baidu.com", "free": "App免费", "access": "🇨🇳 国内直连", "good": "百度搜索生态，古文/中文知识强", "bad": "创新能力一般，多模态弱"}, {"name": "智谱清言", "url": "https://chatglm.cn", "free": "网页/App免费", "access": "🇨🇳 国内直连", "good": "清华系，Agent/工具调用强，代码不错", "bad": "知名度不如前几家，生态稍小"}, {"name": "ChatGPT", "url": "https://chatgpt.com", "free": "免费版+Plus付费", "access": "🌐 需科学上网", "good": "全球标杆，GPT-5.6能力天花板，多模态", "bad": "国内直连被墙，付费$20+/月"}, {"name": "Claude", "url": "https://claude.ai", "free": "免费版+Pro付费", "access": "🌐 需科学上网", "good": "代码写作天花板，100万上下文，安全", "bad": "国内访问难，付费$20+/月"}, {"name": "Gemini", "url": "https://gemini.google.com", "free": "免费版+付费", "access": "🌐 需科学上网", "good": "Google生态，视频理解强，免费额度大", "bad": "国内访问难，地区限制"}, {"name": "Grok", "url": "https://grok.com", "free": "X平台集成", "access": "🌐 需科学上网", "good": "实时社交数据，风格直率", "bad": "国内访问难，中文一般"}], "guide_intro": "国内使用者选大模型的四条黄金法则：①先用免费——DeepSeek/通义/Kimi/豆包四大免费App先用起来，90%需求免费版就够；②按任务分模型——写作、代码、长文档、看图各有专长，别用一个模型包打天下；③看性价比——API调用时DeepSeek/Qwen的'Flash'系列价格只有国际旗舰的1/10，简单任务完全够用；④合规优先——企业场景选国内厂商（数据不出境、备案合规），个人随意。", "principles": [{"t": "免费优先", "d": "四大国产免费App（DeepSeek/通义/Kimi/豆包）覆盖90%日常需求，先免费试用再决定是否付费"}, {"t": "按任务选型", "d": "写作Claude/中文DeepSeek、代码Claude/GPT、长文档Kimi、看图通义/文心、Agent用GLM——专长匹配效率翻倍"}, {"t": "性价比路由", "d": "简单任务用Flash/Lite低价模型，复杂任务才上旗舰，混合路由成本可降80%"}, {"t": "合规与隐私", "d": "企业数据选国内厂商API或私有化部署开源模型，避免敏感数据出境风险"}, {"t": "实测为准", "d": "榜单分数只是参考，用自己的真实任务各测一轮，哪个好用用哪个"}, {"t": "关注版本", "d": "模型迭代极快（3-6个月一代），定期关注新版发布，别一直用老模型"}]};
+var TACT = null, MACT = null, TQ = '';
+
+/* ==================== 导航 ==================== */
+function go(id){
+  document.querySelectorAll('.nbtn').forEach(function(b){b.classList.toggle('on',b.dataset.sec===id)});
+  document.querySelectorAll('.section').forEach(function(s){s.classList.toggle('on',s.id===id)});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ==================== 术语区 ==================== */
+var TCATS = [];
+(function(){
+  var seen = {};
+  T.forEach(function(t){ if(!seen[t.c]){seen[t.c]=1;TCATS.push(t.c);} });
+  var ch='<div class="tab'+(TACT===null?' on':'')+'" onclick="TACT=null;renderTerms()">全部 <span class="cnt">'+T.length+'</span></div>';
+  TCATS.forEach(function(c){
+    var n = T.filter(function(t){return t.c===c}).length;
+    ch += '<div class="tab'+(TACT===c?' on':'')+'" onclick="TACT=\''+c+'\';renderTerms()">'+c+' <span class="cnt">'+n+'</span></div>';
+  });
+  document.getElementById('ttabs').innerHTML = ch;
+})();
+
+function renderTerms(){
+  TQ = (document.getElementById('tq')||{}).value || '';
+  var tools = T;
+  if(TACT!==null) tools = tools.filter(function(t){return t.c===TACT});
+  if(TQ) tools = tools.filter(function(t){return (t.n+t.e+t.c+t.d).toLowerCase().indexOf(TQ.toLowerCase())>=0});
+  var h='';
+  tools.forEach(function(t){
+    var prev = t.d.length>90 ? t.d.substring(0,90)+'…' : t.d;
+    h += '<div class="tcard" onclick="tOpen('+T.indexOf(t)+')">'
+      + '<div class="t-top"><div class="t-ic">'+t.ic+'</div><div><h3>'+t.n+'</h3><div class="t-en">'+t.e+'</div></div></div>'
+      + '<span class="t-cat">'+t.c+'</span>'
+      + '<div class="t-prev">'+prev+'</div>'
+      + '<div class="t-more">查看详细解析 →</div>'
+      + '</div>';
+  });
+  document.getElementById('tgrid').innerHTML = h || '<div style="color:var(--dim);text-align:center;padding:40px;grid-column:1/-1">未找到相关名词，换个关键词试试 🔍</div>';
+}
+
+function tOpen(i){
+  var t = T[i];
+  var kpts = t.k.map(function(k){return '<div class="kpt"><span class="kd">◆</span>'+k+'</div>'}).join('');
+  var rel = t.r.map(function(r){
+    var j = T.findIndex(function(x){return x.n===r});
+    return j>=0 ? '<span onclick="tOpen('+j+')">'+r+'</span>' : '';
+  }).join('');
+  var h = '<div class="m-hero"><div class="m-ic">'+t.ic+'</div><div><h2>'+t.n+'</h2><div class="m-en">'+t.e+'</div><span class="m-cat">'+t.c+'</span></div></div>'
+    + '<div class="m-sec"><h4>📘 详细解析</h4><p>'+t.d+'</p></div>'
+    + '<div class="m-sec"><h4>🎯 核心要点</h4><div class="kpts">'+kpts+'</div></div>'
+    + '<div class="m-sec"><h4>🔗 相关名词</h4><div class="rel">'+(rel||'<span style="cursor:default;color:var(--dim2)">无</span>')+'</div></div>';
+  document.getElementById('tmbody').innerHTML = h;
+  document.getElementById('tmodal').classList.add('on');
+}
+function tClose(){document.getElementById('tmodal').classList.remove('on')}
+
+/* ==================== 模型对比区 ==================== */
+var FLAGS = {'中国':'cn','美国':'us','法国':'fr'};
+function flagBadge(c){ return '<span class="flag '+FLAGS[c]+'">'+(c==='中国'?'🇨🇳':c==='美国'?'🇺🇸':c==='法国'?'🇫🇷':'🌍')+c+'</span>'; }
+
+function money(x){ return x>=100 ? Math.round(x) : (x>=10 ? x.toFixed(1) : x.toFixed(2)); }
+
+function renderChart(){
+  // 输入价格条形图（对数刻度：价格差5000倍，线性无法区分）
+  var ms = M.slice().sort(function(a,b){return a.pin-b.pin});
+  var minP = 0.03, maxP = 30;
+  var Lmin = Math.log10(minP), Lmax = Math.log10(maxP);
+  function lw(pin){ return Math.max(3, ((Math.log10(pin)-Lmin)/(Lmax-Lmin))*100); }
+  var h='';
+  ms.forEach(function(m){
+    var w = lw(m.pin);
+    var bg = m.tag==='性价比' ? 'background:linear-gradient(135deg,#00d4aa,#4f8cff);' : 'background:var(--grad);';
+    var showText = w>=16 ? '¥'+money(m.cny_in) : '';
+    h += '<div class="pc-row"><div class="pc-name" title="'+m.n+'">'+m.n+'</div>'
+      + '<div class="pc-bar-wrap"><div class="pc-bar" style="'+bg+'width:'+w+'%">'+showText+'</div></div>'
+      + '<div class="pc-val">输入¥'+money(m.cny_in)+' · 输出¥'+money(m.cny_out)+'</div></div>';
+  });
+  document.getElementById('pchart').innerHTML = h;
+}
+function renderCChart(){
+  function ctxToNum(s){ var v=parseFloat(s); return s.indexOf('万')>=0?v*10000:v; }
+  var ms = M.slice().sort(function(a,b){return ctxToNum(b.ctx)-ctxToNum(a.ctx)});
+  var minC = 120000, maxC = 2000000;
+  var Lmin = Math.log10(minC), Lmax = Math.log10(maxC);
+  function lw2(c){ return Math.max(4, ((Math.log10(c)-Lmin)/(Lmax-Lmin))*100); }
+  var h='';
+  ms.forEach(function(m){
+    var w = lw2(ctxToNum(m.ctx));
+    h += '<div class="pc-row"><div class="pc-name">'+m.n+'</div>'
+      + '<div class="pc-bar-wrap"><div class="pc-bar" style="width:'+w+'%;background:linear-gradient(135deg,#b388ff,#4f8cff)">'+m.ctx+'</div></div>'
+      + '<div class="pc-val" style="width:70px">'+m.ctx+' Token</div></div>';
+  });
+  document.getElementById('cchart').innerHTML = h;
+}
+
+var MCATS = [];
+(function(){
+  var seen={};
+  M.forEach(function(m){ if(!seen[m.tag]){seen[m.tag]=1;MCATS.push(m.tag);} });
+  var order = ['旗舰','均衡','轻量','性价比','代码','多模态','开源'];
+  MCATS.sort(function(a,b){var ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)});
+  var ch='<div class="mtab'+(MACT===null?' on':'')+'" onclick="MACT=null;renderModels()">全部 <span class="cnt">'+M.length+'</span></div>';
+  MCATS.forEach(function(c){
+    var n=M.filter(function(m){return m.tag===c}).length;
+    ch += '<div class="mtab'+(MACT===c?' on':'')+'" onclick="MACT=\''+c+'\';renderModels()">'+c+' <span class="cnt">'+n+'</span></div>';
+  });
+  document.getElementById('mtabs').innerHTML = ch;
+})();
+
+function renderModels(){
+  var tools = M;
+  if(MACT!==null) tools = tools.filter(function(m){return m.tag===MACT});
+  // 全部视图按输入价格从低到高排序，更直观
+  if(MACT===null) tools = tools.slice().sort(function(a,b){return a.pin-b.pin});
+  var h='';
+  tools.forEach(function(m){
+    var tcls = m.tag==='旗舰'?'gold':(m.tag==='开源'?'purple':'');
+    h += '<div class="mcard" onclick="mOpen('+M.indexOf(m)+')">'
+      + '<div class="m-top"><div class="m-logo">'+(m.c==='中国'?'🇨🇳':m.c==='美国'?'🇺🇸':'🇫🇷')+'</div><div><h3>'+m.n+'</h3><div class="m-vendor">'+m.v+' '+flagBadge(m.c)+'</div></div></div>'
+      + '<div class="m-tags"><span class="m-tag '+(tcls||'')+'">'+m.tag+'</span><span class="m-tag">'+m.d+'</span></div>'
+      + '<div class="m-meta">'
+      + '<div class="mm"><div class="mm-l">上下文</div><div class="mm-v">'+m.ctx+'</div></div>'
+      + '<div class="mm"><div class="mm-l">输入价格</div><div class="mm-v green">¥'+money(m.cny_in)+'/M</div></div>'
+      + '<div class="mm"><div class="mm-l">输出价格</div><div class="mm-v orange">¥'+money(m.cny_out)+'/M</div></div>'
+      + '<div class="mm"><div class="mm-l">发布时间</div><div class="mm-v">'+m.d+'</div></div>'
+      + '</div>'
+      + '<div class="m-desc">'+(m.desc[0]||'')+'</div>'
+      + '<div class="m-more">查看详情 →</div>'
+      + '</div>';
+  });
+  document.getElementById('mgrid').innerHTML = h || '<div style="color:var(--dim);text-align:center;padding:40px;grid-column:1/-1">该分类暂无模型</div>';
+}
+
+function mOpen(i){
+  var m = M[i];
+  var h = '<div class="mm-hero"><div class="mm-ic">'+(m.c==='中国'?'🇨🇳':m.c==='美国'?'🇺🇸':'🇫🇷')+'</div><div><h2>'+m.n+'</h2><div class="mm-v">'+m.v+' · '+m.d+' 发布 · '+flagBadge(m.c)+'</div></div></div>'
+    + '<div class="mm-grid">'
+    + '<div class="mm-box"><div class="mmb-l">上下文窗口</div><div class="mmb-v">'+m.ctx+'</div></div>'
+    + '<div class="mm-box"><div class="mmb-l">输入价格</div><div class="mmb-v green">¥'+money(m.cny_in)+'/M</div></div>'
+    + '<div class="mm-box"><div class="mmb-l">输出价格</div><div class="mmb-v orange">¥'+money(m.cny_out)+'/M</div></div>'
+    + '<div class="mm-box"><div class="mmb-l">定位</div><div class="mmb-v">'+m.tag+'</div></div>'
+    + '</div>'
+    + '<div class="mm-desc">' + m.desc.map(function(p){return '<p>'+p+'</p>'}).join('') + '</div>'
+    + '<div class="mm-web"><a href="'+m.web+'" target="_blank" rel="noopener">🌐 访问官网 ↗</a></div>';
+  document.getElementById('mmbody').innerHTML = h;
+  document.getElementById('mmodal').classList.add('on');
+}
+function mClose(){document.getElementById('mmodal').classList.remove('on')}
+
+/* ==================== 选型指南区 ==================== */
+function renderGuide(){
+  document.getElementById('gd-intro-txt').textContent = G.guide_intro;
+  var ph='';
+  G.principles.forEach(function(p,i){
+    ph += '<div class="princ"><div class="p-n">'+(i+1)+'</div><h4>'+p.t+'</h4><p>'+p.d+'</p></div>';
+  });
+  document.getElementById('princ-grid').innerHTML = ph;
+
+  var sh='';
+  G.scenarios.forEach(function(s){
+    var rec = s.rec.map(function(r){return '<div class="r"><span class="rd">▸</span>'+r+'</div>'}).join('');
+    sh += '<div class="sc-card"><div class="sc-top"><div class="sc-ic">'+s.icon+'</div><h4>'+s.name+'</h4></div>'
+      + '<div class="sc-desc">'+s.desc+'</div><div class="sc-rec">'+rec+'</div>'
+      + '<div class="sc-tip">💡 '+s.tips+'</div></div>';
+  });
+  document.getElementById('scgrid').innerHTML = sh;
+
+  var bh='';
+  G.budgets.forEach(function(b){
+    var rec = b.rec.map(function(r){return '<div class="r"><span class="rd">▸</span>'+r+'</div>'}).join('');
+    bh += '<div class="bud-card"><div class="b-t">'+b.name+'</div><div class="b-lv">'+b.level+'</div><div class="b-desc">'+b.desc+'</div><div class="b-rec">'+rec+'</div></div>';
+  });
+  document.getElementById('budgrid').innerHTML = bh;
+
+  var th='';
+  G.platforms.forEach(function(p){
+    th += '<tr><td class="pname">'+p.name+'</td>'
+      + '<td class="pfree">'+p.free+'</td>'
+      + '<td class="'+(p.access.indexOf('国内')>=0?'pacc-cn':'pacc-intl')+'">'+p.access+'</td>'
+      + '<td>'+p.good+'</td>'
+      + '<td class="pbad">'+p.bad+'</td></tr>';
+  });
+  document.getElementById('platbody').innerHTML = th;
+}
+
+/* ==================== 初始化 ==================== */
+document.getElementById('nbadgeT').textContent = T.length;
+document.getElementById('nbadgeM').textContent = M.length;
+document.getElementById('statT').textContent = T.length;
+document.getElementById('statM').textContent = M.length;
+document.getElementById('statS').textContent = G.scenarios.length;
+document.getElementById('statC').textContent = TCATS.length;
+renderTerms();
+renderChart();
+renderCChart();
+renderModels();
+renderGuide();
+
+window.addEventListener('scroll',function(){
+  var b=document.getElementById('btt');
+  if(b) b.style.display = window.scrollY>400 ? 'flex' : 'none';
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){tClose();mClose();} });
+</script>
+</body>
+</html>
